@@ -81,6 +81,26 @@ class ThresholdAndMeasureTest(SceneTestCase):
         segmentation.measure_segment_volumes()
         self.assertIsNotNone(slicer.mrmlScene.GetNodeByID(theirs.GetID()))
 
+    def test_measuring_leaves_the_users_segment_statistics_settings_as_they_were(self):
+        """Their node keeps every value it had, and gains none: measuring must not change
+        what the Segment Statistics module computes next for the user."""
+        import SegmentStatistics
+
+        segmentation.threshold_segment(50, 150, "Block")
+        theirs = SegmentStatistics.SegmentStatisticsLogic().getParameterNode()
+        theirs.SetParameter("Segmentation", "vtkMRMLSegmentationNodeTheirs")
+        theirs.SetParameter("visibleSegmentsOnly", "True")
+        theirs.SetParameter("LabelmapSegmentStatisticsPlugin.enabled", "False")
+        theirs.SetParameter("ScalarVolumeSegmentStatisticsPlugin.enabled", "True")
+        theirs.UnsetParameter("ClosedSurfaceSegmentStatisticsPlugin.enabled")
+
+        def settings():
+            return {name: theirs.GetParameter(name) for name in theirs.GetParameterNames()}
+
+        before = settings()
+        segmentation.measure_segment_volumes()
+        self.assertEqual(settings(), before)
+
     def test_threshold_makes_a_segmentation_and_measure_reads_its_volume(self):
         self.assertEqual(
             segmentation.threshold_segment(50, 150, "Block"),

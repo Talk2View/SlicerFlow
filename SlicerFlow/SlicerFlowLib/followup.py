@@ -259,20 +259,32 @@ class FollowUps:
             if self._identity() != owner or owner is None:
                 logger.info("SlicerFlow: the account changed; the screenshots are not sent")
                 return
-            attachments = [
-                self._upload(png, "{}-{}.png".format(label.lower().replace(" ", "-"), number))
-                for png, label, number in pending
-            ]
             # Uploading takes as long as the images take, and Stop, New chat or a sign-out
-            # in that time ends the conversation these belong to. Their attachment ids are
-            # dropped unused rather than posted into whatever replaced it: they are the
-            # previous conversation's pictures of the previous scene.
+            # in that time ends the conversation these belong to. A screenshot is checked
+            # just before its own upload starts, so none leaves the computer once the user
+            # has ended the conversation; one already on its way cannot be called back,
+            # and its attachment id is dropped unused (the check before the send, below).
+            attachments = []
+            for png, label, number in pending:
+                with self._lock:
+                    still_ours = self._still_ours(epoch, owner)
+                if not still_ours:
+                    logger.info(
+                        "SlicerFlow: the conversation these screenshots came from has "
+                        "ended; the rest are not uploaded"
+                    )
+                    return
+                attachments.append(self._upload(
+                    png, "{}-{}.png".format(label.lower().replace(" ", "-"), number)))
+            # The uploaded ids are posted only into the conversation they came from, never
+            # into whatever replaced it: they are its pictures of the previous scene.
             #
-            # One check, in the same locked section as the send, so that deciding to send
-            # and sending are a single step and no drop can land between them. An earlier
-            # check as well would only mask this one. ``send()`` is documented
-            # non-blocking: it returns once the job is on the executor. ``wait_idle()``
-            # below must stay outside — it blocks, and ``add()`` runs on the main thread.
+            # This check is in the same locked section as the send, so that deciding to
+            # send and sending are a single step and no drop can land between them. The
+            # checks before each upload keep pictures from leaving; only this one keeps
+            # them out of the wrong conversation. ``send()`` is documented non-blocking:
+            # it returns once the job is on the executor. ``wait_idle()`` below must stay
+            # outside — it blocks, and ``add()`` runs on the main thread.
             with self._lock:
                 if not self._still_ours(epoch, owner):
                     logger.info(

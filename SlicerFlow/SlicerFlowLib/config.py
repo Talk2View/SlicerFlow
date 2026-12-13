@@ -42,7 +42,8 @@ NO_PARTNER_KEY = (
 #: computer once it is. Nothing does until the user presses Start chat.
 CONSENT_NOTICE = (
     "The chat runs on Talk2View's servers. Starting it installs the Talk2View SDK from "
-    "PyPI (the first time), then sends Talk2View what you type or dictate, what the "
+    "PyPI (the first time), and on Windows and Linux the sounddevice package too, for "
+    "dictation. It then sends Talk2View what you type or dictate, what the "
     "assistant's tools find in your scene (such as the names of what is loaded, which for "
     "DICOM data can include the patient's name), and any screenshot you approve, for "
     "Talk2View's AI models to answer. Nothing is sent until you press Start chat."

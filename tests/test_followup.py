@@ -307,6 +307,33 @@ def test_a_re_sign_in_as_the_same_person_does_not_get_the_old_screenshots(held_r
     assert controller.sent == []
 
 
+@pytest.mark.parametrize("acts", ["drop", "account"])
+def test_no_upload_starts_after_the_conversation_ends(acts):
+    """Stop, New chat or a sign-out during the first upload of a batch: the screenshots
+    still waiting must never leave the computer. Only the upload already in flight goes."""
+    controller = ScriptedController()
+    upload = BlockingUpload()
+    who = {"id": "user-1"}
+    follow_ups = followup.FollowUps(controller, upload, lambda: who["id"])
+    try:
+        controller.begin_run()
+        follow_ups.add(PNG, "3D view")
+        follow_ups.add(PNG, "Red slice view")
+        controller.end_run()
+        assert upload.started.wait(5), "the upload never started"
+        if acts == "drop":
+            follow_ups.drop()  # Stop, New chat, or the auth state changed
+        else:
+            who["id"] = "user-2"
+        upload.release.set()
+        _wait(lambda: not follow_ups._delivering)
+        assert upload.filenames == ["3d-view-1.png"]
+        assert controller.sent == []
+    finally:
+        upload.release.set()
+        follow_ups.close()
+
+
 def test_the_check_and_the_send_are_one_step(held_rig):
     """The check that decides to send and the send itself hold one lock, so a ``drop()``
     cannot land between them. Nothing else can show the gap is gone: any test of the gap

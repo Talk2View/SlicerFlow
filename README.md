@@ -33,7 +33,8 @@ lists the assistant's tools, which you can switch off or extend with your own.
    Slicer. It adds the SlicerFlow module.
 2. The **SlicerFlow by Talk2View** panel opens on the right and says what the chat sends.
    Press **Start chat**. The first time, this installs the Talk2View SDK
-   (`talk2view==0.5.1`) from PyPI into Slicer's Python. From then on the chat starts by
+   (`talk2view==0.5.1`) from PyPI into Slicer's Python, and on Windows and Linux also
+   `sounddevice`, which dictation records through. From then on the chat starts by
    itself with Slicer.
 3. Type a message. Try *"Load the MRHead sample and show it in 3D"*, *"Threshold the bone
    and tell me its volume"*, or *"Take a screenshot of the 3D view and tell me what you
@@ -73,6 +74,8 @@ No SlicerFlow tool runs Python code, clears the scene or saves files.
 **Screenshots** leave your computer, and the corner text of a slice view can show patient
 details, so `capture_view` asks every time. SlicerFlow sends the images in a message of
 their own after the reply ("(Sent by SlicerFlow) The screenshots capture_view took: …").
+Stop, New chat or signing out keeps the screenshots not yet uploaded on your computer; one
+already uploading cannot be called back, but it is never posted to the chat.
 Looking at images needs a model that supports them.
 
 **Dictation:** on Windows and Linux, a mic button appears in the chat when a microphone is

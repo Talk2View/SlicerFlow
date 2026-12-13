@@ -152,6 +152,20 @@ def threshold_segment(
         "Replaced" if old else "Made", name, node.GetName(), count, volume.GetName(), minimum, maximum)
 
 
+def _PrivateSegmentStatisticsLogic(SegmentStatistics):
+    """A ``SegmentStatisticsLogic`` whose parameter node is its own and is never added to
+    the scene. The stock ``getParameterNode()`` (which the constructor already calls)
+    finds the first Segment Statistics node in the scene, or adds one."""
+
+    class Logic(SegmentStatistics.SegmentStatisticsLogic):
+        def getParameterNode(self):
+            if not self.parameterNode:
+                self.setParameterNode(self.createParameterNode())
+            return self.parameterNode
+
+    return Logic()
+
+
 @tool(permission=False)
 def measure_segment_volumes(segment_names: Optional[List[str]] = None, segmentation_name: str = "") -> str:
     """Measure the volume of segments from their voxels, in cubic centimetres (cm3; 1 cm3
@@ -168,27 +182,23 @@ def measure_segment_volumes(segment_names: Optional[List[str]] = None, segmentat
     import SegmentStatistics
 
     # SegmentStatisticsLogic keeps its settings in a scene node, which is hidden but saved
-    # with the user's scene, and it takes the Segment Statistics module's own node when the
-    # user has that module open. So take away only a node this call added: measuring is a
-    # question, and it must leave the scene as it found it. The count is taken before the
-    # logic is built because its constructor is already where the node appears.
-    before = {n.GetID() for n in slicer.util.getNodesByClass("vtkMRMLScriptedModuleNode")}
-    logic = SegmentStatistics.SegmentStatisticsLogic()
+    # with the user's scene, and its own lookup hands back the Segment Statistics module's
+    # node when the user has used that module: measuring with it would change what that
+    # module computes next. So the logic gets a node of its own that never joins the scene,
+    # and the user's node is neither read nor written. Measuring is a question, and it must
+    # leave the scene as it found it.
+    logic = _PrivateSegmentStatisticsLogic(SegmentStatistics)
     parameters = logic.getParameterNode()
-    try:
-        parameters.SetParameter("Segmentation", node.GetID())
-        parameters.SetParameter("visibleSegmentsOnly", "False")
-        for plugin, enabled in (
-            ("LabelmapSegmentStatisticsPlugin", "True"),
-            ("ScalarVolumeSegmentStatisticsPlugin", "False"),
-            ("ClosedSurfaceSegmentStatisticsPlugin", "False"),
-        ):
-            parameters.SetParameter(plugin + ".enabled", enabled)
-        logic.computeStatistics()
-        stats = logic.getStatistics()
-    finally:
-        if parameters.GetID() not in before:
-            slicer.mrmlScene.RemoveNode(parameters)
+    parameters.SetParameter("Segmentation", node.GetID())
+    parameters.SetParameter("visibleSegmentsOnly", "False")
+    for plugin, enabled in (
+        ("LabelmapSegmentStatisticsPlugin", "True"),
+        ("ScalarVolumeSegmentStatisticsPlugin", "False"),
+        ("ClosedSurfaceSegmentStatisticsPlugin", "False"),
+    ):
+        parameters.SetParameter(plugin + ".enabled", enabled)
+    logic.computeStatistics()
+    stats = logic.getStatistics()
     rows = [
         {
             "segment": name,

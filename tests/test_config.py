@@ -113,3 +113,10 @@ def test_setting_is_true():
     assert config.setting_is_true("true", False) is True
     assert config.setting_is_true(False, True) is False
     assert config.setting_is_true(True, False) is True
+
+
+def test_the_consent_notice_names_every_package_starting_the_chat_installs():
+    """Start chat installs sounddevice for dictation as well as the SDK: the notice the
+    user agrees to must say so."""
+    assert "Talk2View SDK" in config.CONSENT_NOTICE
+    assert "sounddevice" in config.CONSENT_NOTICE
