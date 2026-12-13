@@ -29,7 +29,8 @@ lists the assistant's tools, which you can switch off or extend with your own.
 
 ## Getting started
 
-1. Install SlicerFlow from Slicer's **Extensions Manager** and restart Slicer.
+1. Install the **Talk2View** extension from Slicer's **Extensions Manager** and restart
+   Slicer. It adds the SlicerFlow module.
 2. The **SlicerFlow by Talk2View** panel opens on the right and says what the chat sends.
    Press **Start chat**. The first time, this installs the Talk2View SDK
    (`talk2view==0.5.1`) from PyPI into Slicer's Python. From then on the chat starts by

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28.0...3.28.0 FATAL_ERROR)
 
-project(SlicerFlow)
+project(Talk2View)
 
 #-----------------------------------------------------------------------------
 # Extension meta-information
