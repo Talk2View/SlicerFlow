@@ -112,12 +112,20 @@ version of Talk2View is available." when Slicer's update check finds one).
 Work on `main`. To ship what is on it, once both test suites and the repository's CI pass:
 
 ```
-git push origin main:release
+scripts/release.sh 1.0.1
 ```
 
-That is a fast-forward of `release` to `main`; nothing else is needed. To ship a fix
-without what else is on `main`, commit it on `release` itself and merge `release` back
-into `main`.
+It raises `VERSION` in `Talk2View/Talk2ViewLib/config.py`, commits "Release 1.0.1", tags
+it `v1.0.1`, pushes both, and moves `release` to it. Raise the last number for fixes, the
+middle one for new features, the first for changes that break what users rely on.
+
+Slicer itself numbers no extension: the Extensions Manager knows each build by its commit
+and date, and offers an update whenever `release` has moved. The module panel shows both:
+"Version 1.0.1 (abc1234)", the commit Slicer built (or, from a checkout, the checkout's),
+so a bug report says exactly what someone runs.
+
+To ship a fix without what else is on `main`, commit it on `release` itself, tag it, and
+merge `release` back into `main`.
 
 ## How it fits together
 

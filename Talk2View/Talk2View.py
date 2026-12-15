@@ -25,7 +25,7 @@ except ImportError:  # a 3D Slicer too old for Talk2View: the panel says so
 
 
 from Talk2ViewLib import (
-    chat_dock, config, lifecycle, panel_style, paths, perf, sdk, tools_panel, updates)
+    chat_dock, config, lifecycle, panel_style, paths, perf, sdk, tools_panel, updates, version)
 
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 PARTNER_FILE = os.path.join(MODULE_DIR, "Resources", "partner.json")
@@ -59,9 +59,11 @@ class Talk2View(ScriptedLoadableModule):
             "Talk2View account (Apple, Google, or email and password). <b>New chat</b> keeps "
             "the conversation in the chat's list (<b>Chats</b>) on this computer and starts "
             "another. This module keeps the "
-            "chat's settings. Privacy: "
-            "<a href=\"https://talk2view.com/legal/privacy-policy\">talk2view.com/legal/privacy-policy</a>."
-        )
+            "chat's settings. Starting the chat agrees to the "
+            "<a href=\"https://talk2view.com/legal/terms-of-use\">Terms of Use</a> and "
+            "<a href=\"https://talk2view.com/legal/privacy-policy\">Privacy Policy</a>. "
+            "Version {}."
+        ).format(config.VERSION)
         self.parent.acknowledgementText = _(
             "Built by A2B Technology Corporation Pty Ltd (Talk2View) on the Talk2View Python SDK "
             "(MIT) and its localhost chat UI server."
@@ -188,6 +190,12 @@ class Talk2ViewWidget(ScriptedLoadableModuleWidget):
 
         # The user's own tool packs: listed, turned on or off, applied by a restart.
         self.toolsSection = tools_panel.ToolsSection(bodyLayout, restart=self._restartChat)
+
+        # Which Talk2View this is: our number and the exact commit, for bug reports.
+        self.versionLabel = panel_style.muted_label(version.text(
+            config.VERSION, version.revision(self.extensionsModel(), MODULE_DIR)))
+        self.versionLabel.setTextInteractionFlags(qt.Qt.TextSelectableByMouse)
+        bodyLayout.addWidget(self.versionLabel)
 
         # Debugging: uncomment this block (and the matching lines marked "Performance") to
         # show the last messages' timings in the panel.

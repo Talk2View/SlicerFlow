@@ -170,6 +170,14 @@ class PanelTest(unittest.TestCase):
         self.assertLessEqual(panel.sizeHint.width(), 300)
         self.widget._refresh()
 
+    def test_the_panel_says_which_version_and_commit_this_is(self):
+        import re
+
+        text = self.widget.versionLabel.text
+        # Loaded from this checkout, so its commit: "Version 1.0.0 (abc1234)".
+        self.assertRegex(text, r"^Version {} \([0-9a-f]{{7}}\)$".format(re.escape(config.VERSION)))
+        self.assertIn("Version {}".format(config.VERSION), slicer.modules.talk2view.helpText)
+
     def test_the_header_names_the_product(self):
         self.assertEqual(self.widget.titleLabel.text, "Talk2View")
         self.assertEqual(self.widget.subtitleLabel.text, "AI assistant for 3D Slicer")

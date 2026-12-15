@@ -20,6 +20,10 @@ import logging
 from collections import namedtuple
 from urllib.parse import urlsplit
 
+#: This extension's version, shown in the module panel. Slicer numbers no extension (it
+#: knows each build by its commit); scripts/release.sh raises this, tags it and ships it.
+VERSION = "1.0.0"
+
 DEFAULT_ENGINE_URL = "https://engine.talk2view.com"
 ENV_KEY = "T2V_PARTNER_KEY"
 ENV_URL = "T2V_BASE_URL"

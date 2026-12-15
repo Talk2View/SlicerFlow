@@ -20,6 +20,7 @@ set(MODULE_PYTHON_SCRIPTS
   ${MODULE_NAME}Lib/skills.py
   ${MODULE_NAME}Lib/tools_panel.py
   ${MODULE_NAME}Lib/updates.py
+  ${MODULE_NAME}Lib/version.py
   ${MODULE_NAME}Lib/user_tools.py
   ${MODULE_NAME}Lib/tools/__init__.py
   ${MODULE_NAME}Lib/tools/_nodes.py
