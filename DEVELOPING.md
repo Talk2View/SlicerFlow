@@ -101,6 +101,24 @@ editable install, from Slicer's Python console:
 editable SDK alone, whatever its version. For the unit tests,
 `SF_SDK=<talk2view-python checkout> scripts/unit-tests.sh` uses it in place of the release.
 
+## Release
+
+Users get the `release` branch, not `main`: the Extensions Index entry
+(`Talk2View.json` in [Slicer/ExtensionsIndex](https://github.com/Slicer/ExtensionsIndex))
+names it as `scm_revision`. Slicer's build servers rebuild extensions from it every night,
+and Slicer offers the new build as an update the next day (the module panel says "A new
+version of Talk2View is available." when Slicer's update check finds one).
+
+Work on `main`. To ship what is on it, once both test suites and the repository's CI pass:
+
+```
+git push origin main:release
+```
+
+That is a fast-forward of `release` to `main`; nothing else is needed. To ship a fix
+without what else is on `main`, commit it on `release` itself and merge `release` back
+into `main`.
+
 ## How it fits together
 
 ```
