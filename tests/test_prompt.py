@@ -1,8 +1,8 @@
 """The system prompt follows the tools that are on."""
 
-from SlicerFlowLib.prompt import system_prompt
+from Talk2ViewLib.prompt import system_prompt
 
-#: The prompt SlicerFlow sent before the built-in tools became packs, word for word.
+#: The prompt Talk2View sent before the built-in tools became packs, word for word.
 BEFORE = (
     "You are Talk2View, an assistant inside 3D Slicer, the medical imaging application. "
     "Use your tools to look at and change the user's scene. Call get_scene_context before "

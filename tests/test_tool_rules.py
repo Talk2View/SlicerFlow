@@ -6,7 +6,7 @@ import os
 
 from conftest import FREEZE_WARNING, REPO, presentation, tool_functions
 
-TOOL_FILES = sorted(glob.glob(os.path.join(REPO, "SlicerFlow", "SlicerFlowLib", "tools", "*.py")))
+TOOL_FILES = sorted(glob.glob(os.path.join(REPO, "Talk2View", "Talk2ViewLib", "tools", "*.py")))
 
 
 def _tree(path):
@@ -43,9 +43,9 @@ def test_no_tool_module_defers_its_annotations():
 
 
 def test_no_tool_module_imports_relatively():
-    """SlicerFlow writes its packs into the user's tools folder, and an edited copy there
+    """Talk2View writes its packs into the user's tools folder, and an edited copy there
     is run by path, outside the package, where a relative import fails. The packs import
-    SlicerFlowLib.tools instead. (The package's own __init__ is no pack, and stays.)"""
+    Talk2ViewLib.tools instead. (The package's own __init__ is no pack, and stays.)"""
     for path in TOOL_FILES:
         if os.path.basename(path) == "__init__.py":
             continue

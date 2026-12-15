@@ -1,10 +1,10 @@
-"""SlicerFlow's skills wiring: bundled skills in the spec layout, the user's folder,
+"""Talk2View's skills wiring: bundled skills in the spec layout, the user's folder,
 and the import picker."""
 
 import os
 
 from talk2view.skill_format import parse, validate
-from SlicerFlowLib import skills
+from Talk2ViewLib import skills
 
 
 def test_bundled_skills_follow_the_spec():

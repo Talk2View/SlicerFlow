@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from SlicerFlowLib import config
+from Talk2ViewLib import config
 
 BUNDLED = {"partnerKey": "pk_live_bundled", "engineUrl": "https://engine.example.com"}
 
@@ -36,7 +36,7 @@ def test_the_shipped_partner_file_has_both_fields():
     from conftest import REPO
     import os
 
-    shipped = config.load_bundled(os.path.join(REPO, "SlicerFlow", "Resources", "partner.json"))
+    shipped = config.load_bundled(os.path.join(REPO, "Talk2View", "Resources", "partner.json"))
     assert set(shipped) == {"partnerKey", "engineUrl"}
     assert shipped["engineUrl"] == config.DEFAULT_ENGINE_URL
 

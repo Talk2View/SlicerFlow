@@ -9,7 +9,7 @@ from conftest import FREEZE_WARNING, REPO, tools_that_ask_first
 
 def _tool_names():
     from conftest import TOOLS_DIR
-    from SlicerFlowLib import user_tools
+    from Talk2ViewLib import user_tools
 
     return [tool for info in user_tools.read_builtin(TOOLS_DIR) for tool in info.tools]
 
@@ -37,13 +37,13 @@ def test_the_readme_says_a_sample_download_freezes_slicer():
 
 
 def test_the_readme_says_every_tool_that_asks_asks_every_time():
-    """There is no "always allow" in SlicerFlow, and a reader should not have to press the
+    """There is no "always allow" in Talk2View, and a reader should not have to press the
     button that is not there to find that out."""
     assert "asks every time" in _readme()
 
 
 def test_the_readme_names_the_pinned_sdk_release():
-    from SlicerFlowLib import sdk
+    from Talk2ViewLib import sdk
 
     assert sdk.REQUIREMENT in _readme()
 
@@ -57,9 +57,9 @@ def test_the_readme_documents_your_own_tools():
 
 
 def test_the_readme_does_not_promise_that_no_tool_runs_code():
-    """User tool packs are Python: the "no tool runs Python code" promise is SlicerFlow's
+    """User tool packs are Python: the "no tool runs Python code" promise is Talk2View's
     own tools' alone."""
-    assert "No SlicerFlow tool runs Python code" in _readme()
+    assert "No Talk2View tool runs Python code" in _readme()
 
 
 def test_the_readme_says_the_builtin_packs_can_be_switched_off():
@@ -70,9 +70,9 @@ def test_the_readme_says_the_builtin_packs_can_be_switched_off():
     assert "**Your tools**" not in readme  # the section is called Tools now
 
 
-def test_the_readme_says_slicerflows_packs_live_in_the_tools_folder():
+def test_the_readme_says_talk2views_packs_live_in_the_tools_folder():
     readme = _readme()
-    assert "slicerflow_scene.py" in readme
+    assert "talk2view_scene.py" in readme
     assert "**Edited**" in readme
     assert "**Restore original**" in readme
     assert "**Open in editor**" in readme

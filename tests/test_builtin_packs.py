@@ -1,10 +1,10 @@
-"""SlicerFlow's built-in tools are packs: one module each, read here from the source."""
+"""Talk2View's built-in tools are packs: one module each, read here from the source."""
 
 import ast
 import os
 
 from conftest import TOOLS_DIR
-from SlicerFlowLib import user_tools
+from Talk2ViewLib import user_tools
 
 EXPECTED = [
     ("scene", "Scene & data",
@@ -51,7 +51,7 @@ def test_builtin_status_says_how_many_tools():
 
 
 def test_every_builtin_tool_says_whether_it_asks_first():
-    """SlicerFlow writes its packs into the user's tools folder, and an edited copy loads
+    """Talk2View writes its packs into the user's tools folder, and an edited copy loads
     like a user's pack, where a tool that does not say asks first. Each built-in tool says,
     so an edited copy keeps the original's approvals."""
     for name, _title, tools, asking in EXPECTED:

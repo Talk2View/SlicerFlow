@@ -1,8 +1,8 @@
-from SlicerFlowLib import paths
+from Talk2ViewLib import paths
 
 
-def test_everything_lives_under_slicerflow_home(monkeypatch, tmp_path):
-    monkeypatch.setenv("SLICERFLOW_HOME", str(tmp_path / "home"))
+def test_everything_lives_under_talk2view_home(monkeypatch, tmp_path):
+    monkeypatch.setenv("T2V_SLICER_HOME", str(tmp_path / "home"))
     assert paths.home() == str(tmp_path / "home")
     assert paths.token_file() == str(tmp_path / "home" / "auth.json")
     assert paths.lock_file() == str(tmp_path / "home" / "chat.lock")
@@ -13,12 +13,12 @@ def test_everything_lives_under_slicerflow_home(monkeypatch, tmp_path):
 
 
 def test_a_relative_or_tilde_home_is_made_absolute(monkeypatch):
-    monkeypatch.setenv("SLICERFLOW_HOME", "~/sf-test-home")
+    monkeypatch.setenv("T2V_SLICER_HOME", "~/sf-test-home")
     assert paths.home().endswith("/sf-test-home")
     assert not paths.home().startswith("~")
 
 
-def test_the_users_tools_live_under_slicerflow_home(monkeypatch, tmp_path):
-    monkeypatch.setenv("SLICERFLOW_HOME", str(tmp_path / "home"))
+def test_the_users_tools_live_under_talk2view_home(monkeypatch, tmp_path):
+    monkeypatch.setenv("T2V_SLICER_HOME", str(tmp_path / "home"))
     assert paths.user_tools_dir() == str(tmp_path / "home" / "tools")
     assert paths.user_tools_file() == str(tmp_path / "home" / "tools.json")

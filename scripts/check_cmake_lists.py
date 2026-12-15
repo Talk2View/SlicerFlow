@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Check that SlicerFlow/CMakeLists.txt installs exactly the module's files.
+"""Check that Talk2View/CMakeLists.txt installs exactly the module's files.
 
 An extension build installs only what ``MODULE_PYTHON_SCRIPTS`` and
 ``MODULE_PYTHON_RESOURCES`` list, so a file that is on disk but not listed works in a
 developer checkout and is missing from the packaged extension. This script fails when:
 
-- a ``.py`` file under ``SlicerFlow/SlicerFlowLib/`` (or ``SlicerFlow.py``) is not in
+- a ``.py`` file under ``Talk2View/Talk2ViewLib/`` (or ``Talk2View.py``) is not in
   ``MODULE_PYTHON_SCRIPTS``;
-- a file under ``SlicerFlow/Resources/`` is not in ``MODULE_PYTHON_RESOURCES``;
+- a file under ``Talk2View/Resources/`` is not in ``MODULE_PYTHON_RESOURCES``;
 - a listed file does not exist.
 
 ``${MODULE_NAME}`` is expanded, and so is a variable filled by
@@ -77,13 +77,13 @@ def on_disk(module_dir):
             rel = file_name if rel_root == "." else rel_root + "/" + file_name
             if rel.startswith("Resources/"):
                 resources.add(rel)
-            elif rel.endswith(".py") and (rel.startswith("SlicerFlowLib/") or "/" not in rel):
+            elif rel.endswith(".py") and (rel.startswith("Talk2ViewLib/") or "/" not in rel):
                 scripts.add(rel)
     return scripts, resources
 
 
 def problems(repo):
-    module_dir = os.path.join(repo, "SlicerFlow")
+    module_dir = os.path.join(repo, "Talk2View")
     listed_scripts, listed_resources = listed(module_dir)
     disk_scripts, disk_resources = on_disk(module_dir)
     found = []

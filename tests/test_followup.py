@@ -7,7 +7,7 @@ import time
 import pytest
 
 from talk2view import Attachment, ControllerBusyError, T2VError, Talk2View
-from SlicerFlowLib import followup
+from Talk2ViewLib import followup
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 3000
 
@@ -114,7 +114,7 @@ def test_one_message_carries_every_screenshot_of_the_run(rig):
     controller.end_run()
     _wait(lambda: controller.sent)
     assert controller.sent == [(
-        "(Sent by SlicerFlow) The screenshots capture_view took: 3D view, Red slice view.",
+        "(Sent by Talk2View) The screenshots capture_view took: 3D view, Red slice view.",
         ["3d-view-1.png", "red-slice-view-2.png"],
     )]
     assert uploads == ["3d-view-1.png", "red-slice-view-2.png"]
@@ -265,7 +265,7 @@ def test_an_upload_nobody_interrupted_is_delivered_exactly_once(held_rig):
     controller.end_run()  # the follow-up's own run
     _wait(lambda: not follow_ups._delivering)  # nothing more can be sent after this
     assert controller.sent == [(
-        "(Sent by SlicerFlow) The screenshots capture_view took: 3D view.",
+        "(Sent by Talk2View) The screenshots capture_view took: 3D view.",
         ["3d-view-1.png"],
     )]
 
@@ -285,8 +285,8 @@ def test_a_screenshot_taken_while_the_batch_is_sending_is_delivered_too(held_rig
     controller.end_run()  # the first batch's own run ends
     _wait(lambda: len(controller.sent) == 2)
     assert [text for text, _files in controller.sent] == [
-        "(Sent by SlicerFlow) The screenshots capture_view took: 3D view.",
-        "(Sent by SlicerFlow) The screenshots capture_view took: Red slice view.",
+        "(Sent by Talk2View) The screenshots capture_view took: 3D view.",
+        "(Sent by Talk2View) The screenshots capture_view took: Red slice view.",
     ]
     controller.end_run()
 
@@ -374,7 +374,7 @@ def test_a_chat_closed_while_it_uploads_is_logged_quietly(caplog):
         raise RuntimeError("Cannot send a request, as the client has been closed.")
 
     follow_ups = followup.FollowUps(controller, dying_upload, lambda: "user-1")
-    with caplog.at_level(logging.INFO, logger="SlicerFlow"):
+    with caplog.at_level(logging.INFO, logger="Talk2View"):
         controller.begin_run()
         follow_ups.add(PNG, "3D view")
         controller.end_run()
@@ -401,7 +401,7 @@ def test_an_upload_that_times_out_after_a_stop_is_logged_quietly(caplog):
         raise T2VError("Network request failed: timed out", "network_error")
 
     follow_ups = followup.FollowUps(controller, timing_out_upload, lambda: "user-1")
-    with caplog.at_level(logging.INFO, logger="SlicerFlow"):
+    with caplog.at_level(logging.INFO, logger="Talk2View"):
         controller.begin_run()
         follow_ups.add(PNG, "3D view")
         controller.end_run()
@@ -436,7 +436,7 @@ def test_a_real_failure_is_still_logged_with_its_traceback(caplog):
 
     follow_ups = followup.FollowUps(controller, broken_upload, lambda: "user-1")
     try:
-        with caplog.at_level(logging.INFO, logger="SlicerFlow"):
+        with caplog.at_level(logging.INFO, logger="Talk2View"):
             controller.begin_run()
             follow_ups.add(PNG, "3D view")
             controller.end_run()
@@ -453,7 +453,7 @@ def test_a_lost_batch_is_logged_as_a_warning(rig, caplog):
     controller.begin_run()
     follow_ups.add(PNG, "3D view")
     controller.busy = True
-    with caplog.at_level(logging.INFO, logger="SlicerFlow"):
+    with caplog.at_level(logging.INFO, logger="Talk2View"):
         controller.end_run()
         _wait(lambda: not follow_ups._delivering)
     lost = [r.levelname for r in caplog.records if "not sent" in r.getMessage()]
@@ -514,7 +514,7 @@ def test_a_sign_in_file_that_cannot_be_read_fails_closed(caplog):
 
     follow_ups = followup.FollowUps(controller, upload, identity)
     try:
-        with caplog.at_level(logging.INFO, logger="SlicerFlow"):
+        with caplog.at_level(logging.INFO, logger="Talk2View"):
             controller.begin_run()
             follow_ups.add(PNG, "3D view")
             controller.end_run()

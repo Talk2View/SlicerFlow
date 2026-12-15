@@ -1,4 +1,4 @@
-"""SlicerFlowLib.audio without Slicer or a microphone: a fake sounddevice module."""
+"""Talk2ViewLib.audio without Slicer or a microphone: a fake sounddevice module."""
 
 import struct
 import threading
@@ -7,7 +7,7 @@ import pytest
 
 from talk2view.audio import CaptureError
 
-from SlicerFlowLib import audio
+from Talk2ViewLib import audio
 
 
 class FakeStream:

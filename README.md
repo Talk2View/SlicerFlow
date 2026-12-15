@@ -1,14 +1,14 @@
-# SlicerFlow
+# Talk2View
 
-SlicerFlow adds an AI assistant to [3D Slicer](https://www.slicer.org). Chat with it in a
+Talk2View adds an AI assistant to [3D Slicer](https://www.slicer.org). Chat with it in a
 panel beside your views, and it looks at and changes your scene for you: it loads data,
 sets layouts and views, thresholds and measures segments, places markups and, when you
 allow it, looks at a screenshot of a view.
 
-![SlicerFlow in 3D Slicer: the assistant loaded the MRHead sample and showed it in 3D](Screenshots/1.png)
+![Talk2View in 3D Slicer: the assistant loaded the MRHead sample and showed it in 3D](Screenshots/1.png)
 
-The chat is in the **SlicerFlow by Talk2View** panel on the right of the window. The
-**SlicerFlow** module (**Modules → Talk2View → SlicerFlow**) starts and stops it and
+The chat is in the **Talk2View** panel on the right of the window. The module of the same
+name (**Modules → Talk2View → Talk2View**) starts and stops it and
 lists the assistant's tools, which you can switch off or extend with your own.
 
 - **Needs:** 3D Slicer 5.12 or newer, and the internet. The assistant runs on
@@ -22,7 +22,7 @@ lists the assistant's tools, which you can switch off or extend with your own.
   the assistant can use, your own included, are sent too. The image data itself never
   leaves your computer except in a screenshot you approve. See the
   [Talk2View privacy policy](https://talk2view.com/legal/privacy-policy).
-- **Not for clinical use.** SlicerFlow is for research and education. Answers can be
+- **Not for clinical use.** This extension is for research and education. Answers can be
   wrong: check them before you act on them.
 - **License:** MIT (`LICENSE.txt`). The bundled Space Grotesk fonts are under the SIL Open
   Font License 1.1.
@@ -30,8 +30,8 @@ lists the assistant's tools, which you can switch off or extend with your own.
 ## Getting started
 
 1. Install the **Talk2View** extension from Slicer's **Extensions Manager** and restart
-   Slicer. It adds the SlicerFlow module.
-2. The **SlicerFlow by Talk2View** panel opens on the right and says what the chat sends.
+   Slicer. It adds the Talk2View module.
+2. The **Talk2View** panel opens on the right and says what the chat sends.
    Press **Start chat**. The first time, this installs the Talk2View SDK
    (`talk2view==0.5.1`) from PyPI into Slicer's Python, and on Windows and Linux also
    `sounddevice`, which dictation records through. From then on the chat starts by
@@ -40,7 +40,7 @@ lists the assistant's tools, which you can switch off or extend with your own.
    and tell me its volume"*, or *"Take a screenshot of the 3D view and tell me what you
    see"*.
 
-Closing the panel leaves the chat running; **View → SlicerFlow by Talk2View** brings it
+Closing the panel leaves the chat running; **View → Talk2View** brings it
 back. When something stops the chat (no internet, the chat already open in another Slicer
 window), a line at the top of the panel says so, with a button to fix it.
 
@@ -69,11 +69,11 @@ time: there is no "always allow".
 | `add_markup_point` | Adds a point markup |
 | `capture_view` (asks first) | Takes a screenshot of a view and sends it to the assistant |
 
-No SlicerFlow tool runs Python code, clears the scene or saves files.
+No Talk2View tool runs Python code, clears the scene or saves files.
 
 **Screenshots** leave your computer, and the corner text of a slice view can show patient
-details, so `capture_view` asks every time. SlicerFlow sends the images in a message of
-their own after the reply ("(Sent by SlicerFlow) The screenshots capture_view took: …").
+details, so `capture_view` asks every time. Talk2View sends the images in a message of
+their own after the reply ("(Sent by Talk2View) The screenshots capture_view took: …").
 Stop, New chat or signing out keeps the screenshots not yet uploaded on your computer; one
 already uploading cannot be called back, but it is never posted to the chat.
 Looking at images needs a model that supports them.
@@ -99,7 +99,7 @@ it uses the microphone, so macOS will not let it record.
 
 Skills are notes the assistant reads when a request needs them, in the
 [Agent Skills](https://agentskills.io/specification) format (a folder with a `SKILL.md`).
-SlicerFlow ships four: CT window presets, segmenting by threshold, measuring and reporting
+Talk2View ships four: CT window presets, segmenting by threshold, measuring and reporting
 volumes, and exploring the sample data.
 
 Manage your own in the chat's **Skills** view (the sparkles button): write one, ask the
@@ -111,7 +111,7 @@ replaces it.
 ## Your own tools
 
 Each tool pack is a Python file in `<Slicer settings folder>/Talk2View/tools/`.
-SlicerFlow's own packs are there too (`slicerflow_scene.py`, `slicerflow_view.py` and so
+Talk2View's own packs are there too (`talk2view_scene.py`, `talk2view_view.py` and so
 on), so you can read and copy them. A pack is functions with the Talk2View SDK's `@tool`
 decorator, listed in `TOOLS`, with an optional `TITLE`; each function's signature and
 docstring are what the assistant sees.
@@ -124,8 +124,8 @@ you press **Restart chat**.
 
 - Your tools ask for approval before every call. `@tool(permission=False)` skips that; use
   it only for a tool that only reads.
-- If you edit one of SlicerFlow's packs, it is marked **Edited**, it is off until you turn
-  it on, and updates leave it alone. **Restore original** puts SlicerFlow's version back
+- If you edit one of Talk2View's packs, it is marked **Edited**, it is off until you turn
+  it on, and updates leave it alone. **Restore original** puts Talk2View's version back
   and keeps yours as `.py.bak`.
 - Packages Slicer does not have go in `REQUIRES = {"import name": "pip package"}`; the
   panel offers **Install packages**.
@@ -136,5 +136,5 @@ you press **Restart chat**.
 
 ## Developers
 
-Running SlicerFlow from a checkout, its tests, its settings and how it fits together are
+Running Talk2View from a checkout, its tests, its settings and how it fits together are
 in [DEVELOPING.md](DEVELOPING.md).

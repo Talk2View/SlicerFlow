@@ -1,6 +1,6 @@
 import json
 
-from SlicerFlowLib import sdk
+from Talk2ViewLib import sdk
 
 
 def test_is_editable_reads_pip_direct_url():

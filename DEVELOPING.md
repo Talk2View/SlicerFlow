@@ -1,21 +1,21 @@
-# Developing SlicerFlow
+# Developing Talk2View
 
-How to run SlicerFlow from a checkout, test it, move it to a new Talk2View SDK release, and
-how its parts fit together. For what SlicerFlow does, see [README.md](README.md).
+How to run Talk2View from a checkout, test it, move it to a new Talk2View SDK release, and
+how its parts fit together. For what Talk2View does, see [README.md](README.md).
 
 ## Run it from a checkout
 
 1. Start Slicer with the module folder on its module path (here the checkout is
-   `~/SlicerFlow`):
+   `~/SlicerTalk2View`):
 
    ```bash
    /Applications/Slicer.app/Contents/MacOS/Slicer \
-     --additional-module-paths ~/SlicerFlow/SlicerFlow
+     --additional-module-paths ~/SlicerTalk2View/Talk2View
    ```
 
    To make this permanent, use **Edit → Application Settings → Modules → Additional
-   module paths** and add `~/SlicerFlow/SlicerFlow`.
-2. The **SlicerFlow by Talk2View** panel opens on the right. Press **Start chat** (the
+   module paths** and add `~/SlicerTalk2View/Talk2View`.
+2. The **Talk2View** panel opens on the right. Press **Start chat** (the
    first time; after that the chat starts with Slicer). The extension's own partner key
    ships in `Resources/partner.json`, so there is nothing to enter; to use another, see
    "Partner key" in the README. The first start installs the Talk2View SDK and `httpx`
@@ -23,21 +23,21 @@ how its parts fit together. For what SlicerFlow does, see [README.md](README.md)
 3. Send a message as a guest, or sign in with your Talk2View account in the chat.
 
 **Reload** (developer mode) stops the chat, takes the chat panel down and reloads
-`SlicerFlowLib` too; the reloaded module builds the panel again, with the chat stopped
+`Talk2ViewLib` too; the reloaded module builds the panel again, with the chat stopped
 (press **Start chat** in it).
 
 ## Settings and files
 
 - **Partner key.** The extension ships its Talk2View partner key in
-  `SlicerFlow/Resources/partner.json`. A partner key names the app to Talk2View; it is not
+  `Talk2View/Resources/partner.json`. A partner key names the app to Talk2View; it is not
   a password (every request also needs the user's own sign-in), so it ships with the
-  extension and nobody has to type one. It is SlicerFlow's own partner, "3D Slicer", in
-  the Talk2View dashboard, whose guest limits cover only SlicerFlow users. Treat the file
+  extension and nobody has to type one. It is the extension's own partner, "3D Slicer",
+  in the Talk2View dashboard, whose guest limits cover only this extension's users. Treat the file
   as public: never put anything secret in it.
 - **Another partner key or engine:** set `T2V_PARTNER_KEY` / `T2V_BASE_URL` before starting
   Slicer; the environment wins over `partner.json`. The engine URL must be `https://`
   (plain `http://` only for `127.0.0.1` or `localhost`).
-- **Files** are in `<Slicer settings folder>/Talk2View/` (`SLICERFLOW_HOME` replaces it):
+- **Files** are in `<Slicer settings folder>/Talk2View/` (`T2V_SLICER_HOME` replaces it):
   the sign-in (`auth.json`), the chat list (`conversations.json`), `chat.lock`, the user's
   `skills/` and `tools/` (with `tools.json`), and `metrics.jsonl`, one line of timings per
   message (no message text, tool arguments or results; it rotates at 1 MB and never
@@ -49,15 +49,15 @@ how its parts fit together. For what SlicerFlow does, see [README.md](README.md)
   gets a **Remove the lock and start** button, which is refused if that chat is still
   live.
 - **Starting by itself.** The chat never starts by itself before the user's first
-  **Start chat** (`SlicerFlow/ChatConsented` in Slicer's settings), in Slicer's `--testing`
+  **Start chat** (`Talk2View/ChatConsented` in Slicer's settings), in Slicer's `--testing`
   mode, in a scripted or windowless run (`--python-script`, `--python-code`,
-  `--exit-after-startup`, `--no-main-window`), or when `SLICERFLOW_NO_AUTOSTART` is set to
+  `--exit-after-startup`, `--no-main-window`), or when `T2V_SLICER_NO_AUTOSTART` is set to
   anything but `0`. Starting by itself never runs pip: a missing SDK or `sounddevice` waits
   for the user's **Start chat**.
 - **Microphone.** Dictation records in Slicer's Python with `sounddevice`, installed on
   **Start chat** where the mic can work. On macOS the official Slicer.app has no
   `NSMicrophoneUsageDescription` in its `Info.plist`, so macOS cannot ask for permission
-  for it; SlicerFlow never touches the microphone there until a Slicer build declares the
+  for it; Talk2View never touches the microphone there until a Slicer build declares the
   key. `Testing/Python/test_audio_probe.py` opens it in a child process of Slicer's Python
   and records what happened.
 
@@ -65,7 +65,7 @@ how its parts fit together. For what SlicerFlow does, see [README.md](README.md)
 
 ```bash
 scripts/unit-tests.sh           # no Slicer: tests/, with the pinned SDK from PyPI (needs uv)
-scripts/slicer-tests.sh         # inside 3D Slicer: SlicerFlow/Testing/Python
+scripts/slicer-tests.sh         # inside 3D Slicer: Talk2View/Testing/Python
 scripts/slicer-tests.sh 'test_tools_*.py'
 python3 scripts/check_cmake_lists.py   # the CMake lists match the module's files
 ```
@@ -74,7 +74,7 @@ python3 scripts/check_cmake_lists.py   # the CMake lists match the module's file
 have open is left alone), runs the suite with a main window, and writes
 `build/slicer-tests/result.json` and `tests.log`. The tests use a temporary Talk2View
 folder and Slicer's temporary settings, never your sign-in, and the chat never starts by
-itself there (`--testing`, and `SLICERFLOW_NO_AUTOSTART=1`): the tests start it. The end-to-end test runs the
+itself there (`--testing`, and `T2V_SLICER_NO_AUTOSTART=1`): the tests start it. The end-to-end test runs the
 whole chat against a scripted engine (`Testing/Python/fake_engine.py`).
 
 GitHub Actions (`.github/workflows/tests.yml`) runs the unit tests, then the Slicer suite
@@ -84,7 +84,7 @@ SHA-512.
 ## Update the SDK
 
 The module installs one exact release of the Talk2View Python SDK from PyPI:
-`talk2view==0.5.1`, set by `SDK_VERSION` in `SlicerFlow/SlicerFlowLib/sdk.py`. The SDK
+`talk2view==0.5.1`, set by `SDK_VERSION` in `Talk2View/Talk2ViewLib/sdk.py`. The SDK
 and its chat page live in
 [github.com/Talk2View/talk2view-python](https://github.com/Talk2View/talk2view-python).
 
@@ -105,41 +105,41 @@ editable SDK alone, whatever its version. For the unit tests,
 ```
 Slicer main thread                      background threads
 ──────────────────                      ──────────────────
-ChatDock (the SlicerFlow by Talk2View panel)
+ChatDock (the Talk2View panel)
   └─ qSlicerWebWidget ──HTTP+SSE──▶ talk2view.ui.UIServer (127.0.0.1, per-launch token)
-SlicerFlowWidget (module panel: settings, Start/Stop)
-SlicerFlowLib.host.SlicerHost             ├─ CommandRouter ─▶ FollowUpController ─▶ engine
+Talk2ViewWidget (module panel: settings, Start/Stop)
+Talk2ViewLib.host.SlicerHost             ├─ CommandRouter ─▶ FollowUpController ─▶ engine
   (qt.QTimer drains the queue)  ◀─post──  ├─ skillsList ─▶ t2v.skills.rescan() (the SDK's own)
-SlicerFlowLib.tools (Slicer API)          ├─ skillImport ─▶ SlicerFlowLib.skills.pick_import()
+Talk2ViewLib.tools (Slicer API)          ├─ skillImport ─▶ Talk2ViewLib.skills.pick_import()
                                            └─ sf-follow-up: screenshots ─▶ upload + send
 ```
 
-- `SlicerFlowLib/chat_dock.py`: the SlicerFlow by Talk2View panel on the right: its web
+- `Talk2ViewLib/chat_dock.py`: the Talk2View panel on the right: its web
   view, status line, starting by itself, and starting and stopping the chat.
-- `SlicerFlowLib/lifecycle.py`: the one chat per Slicer process (it survives Reload), the
+- `Talk2ViewLib/lifecycle.py`: the one chat per Slicer process (it survives Reload), the
   quit hook, and the lock that keeps a second process off the same sign-in.
-- `SlicerFlowLib/runtime.py`: builds the SDK client, the controller, the follow-ups and
+- `Talk2ViewLib/runtime.py`: builds the SDK client, the controller, the follow-ups and
   the UI server (wired to the bundled and the user's skills), and stops them in order.
-- `SlicerFlowLib/host.py`: the `HostAdapter`: the main-thread queue, the web view URL,
+- `Talk2ViewLib/host.py`: the `HostAdapter`: the main-thread queue, the web view URL,
   links, clipboard, theme and token storage.
-- `SlicerFlowLib/tools/`: the Slicer tools, and how the chat labels them.
-- `SlicerFlowLib/followup.py`: `capture_view`'s screenshots, sent in a follow-up message.
-- `SlicerFlowLib/skills.py`: the bundled skills (read-only), and the file/folder picker
+- `Talk2ViewLib/tools/`: the Slicer tools, and how the chat labels them.
+- `Talk2ViewLib/followup.py`: `capture_view`'s screenshots, sent in a follow-up message.
+- `Talk2ViewLib/skills.py`: the bundled skills (read-only), and the file/folder picker
   for the Skills view's Import; the SDK keeps the user's own folder (`skills_dir`).
-- `SlicerFlowLib/user_tools.py`: the tool packs in the user's folder: SlicerFlow's own
+- `Talk2ViewLib/user_tools.py`: the tool packs in the user's folder: Talk2View's own
   (written there and kept current unless edited), the user's, their on/off state
   (`tools.json`), `REQUIRES`, reading a pack's tools from its source, and loading the ones
   that are on, each on its own.
-- `SlicerFlowLib/tools_panel.py`: the module panel's **Tools** section: every pack, the
+- `Talk2ViewLib/tools_panel.py`: the module panel's **Tools** section: every pack, the
   selected one's tools and file, Open in editor, Restore original.
-- `SlicerFlowLib/panel_style.py`: the module panel's Talk2View look: the brand colours,
+- `Talk2ViewLib/panel_style.py`: the module panel's Talk2View look: the brand colours,
   the bundled Space Grotesk (`Resources/Fonts/`, SIL OFL 1.1) and the Teal main button.
 - `scripts/generate_brand_icons.py`: draws the module's icons from the Talk2View
   logomark's path (the app icon tile and the panel's Teal mark); a unit test fails when
   the icons in the repo differ from what it draws.
-- `SlicerFlowLib/config.py`: the partner key, the engine and the minimum Slicer version.
-- `SlicerFlowLib/sdk.py`: installs the pinned SDK release from PyPI into Slicer's Python.
-- `SlicerFlowLib/paths.py`: where the sign-in, the lock, and the user's skills and tools
+- `Talk2ViewLib/config.py`: the partner key, the engine and the minimum Slicer version.
+- `Talk2ViewLib/sdk.py`: installs the pinned SDK release from PyPI into Slicer's Python.
+- `Talk2ViewLib/paths.py`: where the sign-in, the lock, and the user's skills and tools
   live.
 
 ## Verifying the microphone on a real macOS launch

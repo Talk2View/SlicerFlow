@@ -1,4 +1,4 @@
-"""The user's tool packs (``SlicerFlowLib.user_tools``), without 3D Slicer: the files, the
+"""The user's tool packs (``Talk2ViewLib.user_tools``), without 3D Slicer: the files, the
 on/off state, the template, and loading."""
 
 import ast
@@ -10,7 +10,7 @@ import types
 
 import pytest
 
-from SlicerFlowLib import user_tools
+from Talk2ViewLib import user_tools
 
 
 def write(folder, name, source):
@@ -66,8 +66,8 @@ def test_the_folder_readme_is_written_and_kept_current(tmp_path):
     readme = os.path.join(folder, "README.txt")
     text = open(readme, encoding="utf-8").read()
     assert "TOOLS = [...]" in text and "permission=False" in text and "full access" in text
-    assert "slicerflow_" in text and "Restore original" in text
-    # An older SlicerFlow's text (or anything else) is replaced: the file is SlicerFlow's.
+    assert "talk2view_" in text and "Restore original" in text
+    # An older Talk2View's text (or anything else) is replaced: the file is Talk2View's.
     with open(readme, "w", encoding="utf-8") as fh:
         fh.write("an older README")
     user_tools.ensure_user_dir(folder)
@@ -203,8 +203,8 @@ def test_a_broken_pack_says_why_and_has_no_tools(tmp_path, source, expected):
 
 
 def test_a_tool_name_that_is_taken_fails_the_pack_and_says_by_whom(tmp_path):
-    pack = user_tools.load_pack("greet", write(tmp_path, "greet", GOOD), {"say_hi": "SlicerFlow"})
-    assert pack.error == "say_hi is already a tool of SlicerFlow: rename yours."
+    pack = user_tools.load_pack("greet", write(tmp_path, "greet", GOOD), {"say_hi": "Talk2View"})
+    assert pack.error == "say_hi is already a tool of Talk2View: rename yours."
     assert pack.tools == []
 
 
@@ -323,8 +323,8 @@ def test_a_builtin_pack_keeps_each_tools_own_permission():
 def test_a_builtin_pack_is_held_to_the_pack_rules():
     pack = user_tools.builtin_pack("fake", _fake_module("TITLE = 'X'\nTOOLS = []\n"), {})
     assert "No TOOLS list" in pack.error and pack.tools == []
-    taken = user_tools.builtin_pack("fake", _fake_module(FAKE_BUILTIN), {"look": "SlicerFlow"})
-    assert taken.error == "look is already a tool of SlicerFlow: rename yours."
+    taken = user_tools.builtin_pack("fake", _fake_module(FAKE_BUILTIN), {"look": "Talk2View"})
+    assert taken.error == "look is already a tool of Talk2View: rename yours."
 
 
 def test_a_user_pack_is_not_builtin_and_is_titled_by_its_name():
@@ -332,7 +332,7 @@ def test_a_user_pack_is_not_builtin_and_is_titled_by_its_name():
     assert not pack.builtin and pack.title == "greet"
 
 
-def test_the_state_round_trips_what_slicerflow_wrote(tmp_path):
+def test_the_state_round_trips_what_talk2view_wrote(tmp_path):
     path = str(tmp_path / "tools.json")
     state = user_tools.ToolState(written={"scene": "abc"})
     user_tools.write_state(path, state)
@@ -347,8 +347,8 @@ def test_the_state_round_trips_what_slicerflow_wrote(tmp_path):
 
 
 SOURCES = {
-    "scene": "# SlicerFlow's scene pack, version 1\n",
-    "view": "# SlicerFlow's view pack, version 1\n",
+    "scene": "# Talk2View's scene pack, version 1\n",
+    "view": "# Talk2View's view pack, version 1\n",
 }
 
 
@@ -362,53 +362,81 @@ def test_sync_writes_the_missing_builtin_files_and_records_what_it_wrote(tmp_pat
     files, changed = user_tools.sync_builtins(str(tmp_path), state, SOURCES)
     assert changed
     assert [(f.name, f.stem, f.edited, f.newer) for f in files] == [
-        ("scene", "slicerflow_scene", False, False), ("view", "slicerflow_view", False, False)]
-    assert files[0].path == str(tmp_path / "slicerflow_scene.py")
+        ("scene", "talk2view_scene", False, False), ("view", "talk2view_view", False, False)]
+    assert files[0].path == str(tmp_path / "talk2view_scene.py")
     assert _text(files[0].path) == SOURCES["scene"]
     assert state.written == {name: user_tools.digest(text) for name, text in SOURCES.items()}
-    assert user_tools.scan(str(tmp_path)) == ["slicerflow_scene", "slicerflow_view"]
+    assert user_tools.scan(str(tmp_path)) == ["talk2view_scene", "talk2view_view"]
     assert not os.path.exists(files[0].path + ".tmp")
     # Up to date: nothing more to write or record.
     assert user_tools.sync_builtins(str(tmp_path), state, SOURCES) == (files, False)
 
 
-def test_sync_updates_a_file_slicerflow_wrote_when_its_source_changed(tmp_path):
+def test_sync_moves_the_packs_an_earlier_version_wrote_under_its_old_name(tmp_path):
+    """The extension was called SlicerFlow, and wrote its packs as slicerflow_<pack>.py.
+    Left there they would turn up as packs of the user's own; they move to the new name,
+    an edit and its .bak with them, and an edited pack the user turned on stays on."""
+    state = user_tools.ToolState(enabled={"slicerflow_view", "mine"},
+                                 written={"scene": user_tools.digest(SOURCES["scene"])})
+    write(str(tmp_path), "slicerflow_scene", SOURCES["scene"])
+    write(str(tmp_path), "slicerflow_view", "# my version\n")
+    (tmp_path / "slicerflow_view.py.bak").write_text("# the one before\n")
+    files, changed = user_tools.sync_builtins(str(tmp_path), state, SOURCES)
+    assert changed
+    assert user_tools.scan(str(tmp_path)) == ["talk2view_scene", "talk2view_view"]
+    assert [(f.stem, f.edited) for f in files] == [
+        ("talk2view_scene", False), ("talk2view_view", True)]
+    assert _text(files[1].path) == "# my version\n"
+    assert _text(files[1].path + ".bak") == "# the one before\n"
+    assert state.enabled == {"talk2view_view", "mine"}
+
+
+def test_sync_leaves_an_old_pack_alone_when_the_new_name_is_taken(tmp_path):
+    state = user_tools.ToolState()
+    write(str(tmp_path), "slicerflow_scene", "# old\n")
+    write(str(tmp_path), "talk2view_scene", SOURCES["scene"])
+    user_tools.sync_builtins(str(tmp_path), state, SOURCES)
+    assert _text(str(tmp_path / "slicerflow_scene.py")) == "# old\n"
+    assert _text(str(tmp_path / "talk2view_scene.py")) == SOURCES["scene"]
+
+
+def test_sync_updates_a_file_talk2view_wrote_when_its_source_changed(tmp_path):
     state = user_tools.ToolState()
     user_tools.sync_builtins(str(tmp_path), state, SOURCES)
-    newer = dict(SOURCES, view="# SlicerFlow's view pack, version 2\n")
+    newer = dict(SOURCES, view="# Talk2View's view pack, version 2\n")
     files, changed = user_tools.sync_builtins(str(tmp_path), state, newer)
     assert changed and not files[1].edited
     assert _text(files[1].path) == newer["view"]
     assert state.written["view"] == user_tools.digest(newer["view"])
 
 
-def test_sync_never_touches_an_edited_file_and_says_when_slicerflow_has_a_newer_version(tmp_path):
+def test_sync_never_touches_an_edited_file_and_says_when_talk2view_has_a_newer_version(tmp_path):
     state = user_tools.ToolState()
     user_tools.sync_builtins(str(tmp_path), state, SOURCES)
-    path = str(tmp_path / "slicerflow_view.py")
+    path = str(tmp_path / "talk2view_view.py")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("# my version\n")
     files, changed = user_tools.sync_builtins(str(tmp_path), state, SOURCES)
     assert not changed
     assert (files[1].edited, files[1].newer) == (True, False)
     assert _text(path) == "# my version\n"
-    newer = dict(SOURCES, view="# SlicerFlow's view pack, version 2\n")
+    newer = dict(SOURCES, view="# Talk2View's view pack, version 2\n")
     files, changed = user_tools.sync_builtins(str(tmp_path), state, newer)
     assert not changed
     assert (files[1].edited, files[1].newer) == (True, True)
     assert _text(path) == "# my version\n"
-    assert state.written["view"] == user_tools.digest(SOURCES["view"])  # what SlicerFlow last wrote
+    assert state.written["view"] == user_tools.digest(SOURCES["view"])  # what Talk2View last wrote
 
 
 def test_sync_takes_a_file_it_has_no_record_of_as_edited_unless_it_matches(tmp_path):
-    (tmp_path / "slicerflow_scene.py").write_text(SOURCES["scene"], encoding="utf-8")
-    (tmp_path / "slicerflow_view.py").write_text("# the user's own slicerflow_view.py\n", encoding="utf-8")
+    (tmp_path / "talk2view_scene.py").write_text(SOURCES["scene"], encoding="utf-8")
+    (tmp_path / "talk2view_view.py").write_text("# the user's own talk2view_view.py\n", encoding="utf-8")
     state = user_tools.ToolState()
     files, changed = user_tools.sync_builtins(str(tmp_path), state, SOURCES)
     assert changed
     assert [(f.edited, f.newer) for f in files] == [(False, False), (True, True)]
     assert state.written == {"scene": user_tools.digest(SOURCES["scene"])}
-    assert _text(files[1].path) == "# the user's own slicerflow_view.py\n"
+    assert _text(files[1].path) == "# the user's own talk2view_view.py\n"
 
 
 def test_sync_writes_a_deleted_builtin_file_again(tmp_path):
@@ -421,7 +449,7 @@ def test_sync_writes_a_deleted_builtin_file_again(tmp_path):
 
 
 def test_sync_takes_a_fresh_file_out_of_enabled(tmp_path):
-    state = user_tools.ToolState(enabled={"slicerflow_scene", "mine"})
+    state = user_tools.ToolState(enabled={"talk2view_scene", "mine"})
     _files, changed = user_tools.sync_builtins(str(tmp_path), state, SOURCES)
     assert changed and state.enabled == {"mine"}
 
@@ -457,7 +485,7 @@ def test_a_file_that_is_not_utf8_is_edited_and_left_alone(tmp_path):
 
 
 def test_a_folder_that_refuses_a_read_is_skipped_not_fatal(tmp_path):
-    (tmp_path / "slicerflow_scene.py").mkdir()  # a directory where the file should be
+    (tmp_path / "talk2view_scene.py").mkdir()  # a directory where the file should be
     state = user_tools.ToolState()
     files, changed = user_tools.sync_builtins(str(tmp_path), state, SOURCES)
     assert changed
@@ -465,13 +493,13 @@ def test_a_folder_that_refuses_a_read_is_skipped_not_fatal(tmp_path):
     assert "scene" not in state.written and "view" in state.written
 
 
-def test_restore_puts_slicerflows_version_back_and_keeps_the_edit_as_bak(tmp_path):
+def test_restore_puts_talk2views_version_back_and_keeps_the_edit_as_bak(tmp_path):
     state = user_tools.ToolState(builtin_off={"view"})
     files, _changed = user_tools.sync_builtins(str(tmp_path), state, SOURCES)
     path = files[1].path
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("# my version\n")
-    state.enabled.add("slicerflow_view")
+    state.enabled.add("talk2view_view")
     assert user_tools.restore_builtin(str(tmp_path), state, "view", SOURCES["view"]) == path
     assert _text(path) == SOURCES["view"]
     assert _text(path + ".bak") == "# my version\n"
@@ -479,7 +507,7 @@ def test_restore_puts_slicerflows_version_back_and_keeps_the_edit_as_bak(tmp_pat
     assert state.written["view"] == user_tools.digest(SOURCES["view"])
     files, changed = user_tools.sync_builtins(str(tmp_path), state, SOURCES)
     assert not changed and not files[1].edited
-    assert user_tools.scan(str(tmp_path)) == ["slicerflow_scene", "slicerflow_view"]  # the .bak is no pack
+    assert user_tools.scan(str(tmp_path)) == ["talk2view_scene", "talk2view_view"]  # the .bak is no pack
 
 
 def test_the_builtin_sources_and_order_come_from_the_tools_package():
@@ -531,9 +559,9 @@ def test_read_pack_summarises_a_wrapped_docstring_on_one_line(tmp_path):
         ("f", "Do the first thing.", True), ("imported_elsewhere", "", None)]
 
 
-def test_new_pack_refuses_slicerflows_own_names(tmp_path):
-    with pytest.raises(ValueError, match="SlicerFlow's own"):
-        user_tools.new_pack(str(tmp_path), "slicerflow_scene")
+def test_new_pack_refuses_talk2views_own_names(tmp_path):
+    with pytest.raises(ValueError, match="Talk2View's own"):
+        user_tools.new_pack(str(tmp_path), "talk2view_scene")
 
 
 @pytest.mark.parametrize("platform, expected", [
@@ -577,7 +605,7 @@ def test_save_state_logs_a_tools_json_it_cannot_replace_and_goes_on(tmp_path, ca
     neither. ``write_state`` still raises, for the actions that show the error."""
     path = tmp_path / "tools.json"
     path.mkdir()
-    with caplog.at_level("WARNING", logger="SlicerFlow"):
+    with caplog.at_level("WARNING", logger="Talk2View"):
         user_tools.save_state(str(path), user_tools.ToolState(enabled={"mine"}))
     assert "could not be saved" in caplog.text
     assert not (tmp_path / "tools.json.tmp").exists()
@@ -592,14 +620,14 @@ def test_a_folder_that_refuses_a_write_is_skipped_not_fatal(tmp_path, caplog):
     folder.mkdir()
     folder.chmod(0o500)
     try:
-        state = user_tools.ToolState(enabled={"slicerflow_view", "mine"})
-        with caplog.at_level("WARNING", logger="SlicerFlow"):
+        state = user_tools.ToolState(enabled={"talk2view_view", "mine"})
+        with caplog.at_level("WARNING", logger="Talk2View"):
             files, changed = user_tools.sync_builtins(str(folder), state, SOURCES)
         assert [(f.name, f.edited) for f in files] == [("scene", False), ("view", False)]
         assert state.written == {}  # nothing was written, so nothing is recorded
         assert changed and state.enabled == {"mine"}  # a fresh pack's stem still leaves
         assert [r.getMessage().split(" could not")[0] for r in caplog.records] == [
-            "SlicerFlow: " + f.path for f in files]
+            "Talk2View: " + f.path for f in files]
         assert os.listdir(str(folder)) == []  # no .tmp left behind
     finally:
         folder.chmod(0o700)
@@ -607,11 +635,11 @@ def test_a_folder_that_refuses_a_write_is_skipped_not_fatal(tmp_path, caplog):
 
 def test_a_folder_that_keeps_refusing_is_logged_once(tmp_path, caplog):
     """The panel syncs on every refresh, which every chat status change calls."""
-    (tmp_path / "slicerflow_scene.py").mkdir()  # a directory where the file should be
-    with caplog.at_level("WARNING", logger="SlicerFlow"):
+    (tmp_path / "talk2view_scene.py").mkdir()  # a directory where the file should be
+    with caplog.at_level("WARNING", logger="Talk2View"):
         for _ in range(3):
             user_tools.sync_builtins(str(tmp_path), user_tools.ToolState(), SOURCES)
-            user_tools.save_state(str(tmp_path / "slicerflow_scene.py"), user_tools.ToolState())
+            user_tools.save_state(str(tmp_path / "talk2view_scene.py"), user_tools.ToolState())
     assert len(caplog.records) == 2  # one read, one save
 
 
@@ -622,10 +650,10 @@ def test_a_restore_that_cannot_write_leaves_the_edited_file_where_it_was(tmp_pat
     path = files[1].path
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("# my version\n")
-    state.enabled.add("slicerflow_view")
-    os.mkdir(path + ".tmp")  # where SlicerFlow's version would be written first
+    state.enabled.add("talk2view_view")
+    os.mkdir(path + ".tmp")  # where Talk2View's version would be written first
     with pytest.raises(OSError):
         user_tools.restore_builtin(str(tmp_path), state, "view", SOURCES["view"])
     assert _text(path) == "# my version\n"
     assert not os.path.exists(path + ".bak")
-    assert "slicerflow_view" in state.enabled  # nothing changed
+    assert "talk2view_view" in state.enabled  # nothing changed

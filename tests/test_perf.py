@@ -1,4 +1,4 @@
-"""``SlicerFlowLib.perf``: the metrics log, the main-thread measures and the panel's text,
+"""``Talk2ViewLib.perf``: the metrics log, the main-thread measures and the panel's text,
 with real turn timings from the bundled Talk2View SDK."""
 
 import json
@@ -7,7 +7,7 @@ import threading
 
 from talk2view import TurnMetrics
 
-from SlicerFlowLib import perf
+from Talk2ViewLib import perf
 
 
 class Clock:

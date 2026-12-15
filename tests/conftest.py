@@ -1,6 +1,6 @@
 """Tests that run without 3D Slicer (``scripts/unit-tests.sh``).
 
-They import ``SlicerFlowLib`` modules that never import ``slicer`` or ``qt`` at import
+They import ``Talk2ViewLib`` modules that never import ``slicer`` or ``qt`` at import
 time, and the scripts in ``scripts/``.
 """
 
@@ -10,11 +10,11 @@ import os
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for path in (os.path.join(REPO, "SlicerFlow"), os.path.join(REPO, "scripts")):
+for path in (os.path.join(REPO, "Talk2View"), os.path.join(REPO, "scripts")):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-TOOLS_DIR = os.path.join(REPO, "SlicerFlow", "SlicerFlowLib", "tools")
+TOOLS_DIR = os.path.join(REPO, "Talk2View", "Talk2ViewLib", "tools")
 #: ``load_sample_data`` downloads on Slicer's main thread, so nothing repaints, Stop cannot
 #: be pressed and there is no progress until it is done. The approval card, the model and
 #: the README all have to say so, in these words.
@@ -58,7 +58,7 @@ def presentation():
     """Every built-in pack's ``PRESENTATION``, merged and read from the source: it is
     literals all the way down, so the tests that check what the approval card says need no
     3D Slicer."""
-    from SlicerFlowLib import user_tools
+    from Talk2ViewLib import user_tools
 
     merged = {}
     for info in user_tools.read_builtin(TOOLS_DIR):

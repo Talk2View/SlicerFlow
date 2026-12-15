@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Render SlicerFlow's icons from the Talk2View logomark (the V-mark speech bubble).
+"""Render Talk2View's icons from the Talk2View logomark (the V-mark speech bubble).
 
 The geometry is the logomark's own SVG path (the brand's
 ``Talk2View_Logomark_OnWhite.svg``, a 112 x 82 box), and the
 colours are the brand's, so the icons follow the brand book:
 
-- the app icon (``SlicerFlow.png`` and the module's ``Resources/Icons/SlicerFlow.png``):
+- the app icon (``Talk2View.png`` and the module's ``Resources/Icons/Talk2View.png``):
   a white mark on a Teal rounded square, as the brand book's app icon (p.13);
 - the in-app mark (``Resources/Icons/Talk2ViewLogomark.png``): the Teal mark on
   transparent, never the icon tile.
@@ -130,10 +130,10 @@ def outputs():
     """``{path relative to the repo: PNG bytes}`` for every icon this script owns."""
     tile = app_icon(128)
     return {
-        "SlicerFlow.png": tile,
-        "SlicerFlow/Resources/Icons/SlicerFlow.png": tile,
+        "Talk2View.png": tile,
+        "Talk2View/Resources/Icons/Talk2View.png": tile,
         # Four times the header's 40 px width: sharp on a high-DPI screen.
-        "SlicerFlow/Resources/Icons/Talk2ViewLogomark.png": logomark(160),
+        "Talk2View/Resources/Icons/Talk2ViewLogomark.png": logomark(160),
     }
 
 

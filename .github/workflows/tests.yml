@@ -1,6 +1,6 @@
 name: Tests
 
-# The unit tests (no Slicer), then the in-Slicer suite (SlicerFlow/Testing/Python) inside
+# The unit tests (no Slicer), then the in-Slicer suite (Talk2View/Testing/Python) inside
 # official 3D Slicer builds on Linux and Windows: the download, the Windows install, Mesa
 # llvmpipe, Xvfb.
 on:
@@ -67,7 +67,7 @@ jobs:
       QTWEBENGINE_CHROMIUM_FLAGS: "--disable-gpu"
       PYTHONUTF8: "1"
       # The chat never starts by itself in a test Slicer (--testing already sees to that).
-      SLICERFLOW_NO_AUTOSTART: "1"
+      T2V_SLICER_NO_AUTOSTART: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -128,8 +128,8 @@ jobs:
           timeout -k 15 780 \
             xvfb-run -a -s "-screen 0 1280x1024x24" \
             "$RUNNER_TEMP/slicer/Slicer" --testing --no-splash \
-            --additional-module-paths "$GITHUB_WORKSPACE/SlicerFlow" \
-            --python-script "$GITHUB_WORKSPACE/SlicerFlow/Testing/Python/run_slicer_tests.py" \
+            --additional-module-paths "$GITHUB_WORKSPACE/Talk2View" \
+            --python-script "$GITHUB_WORKSPACE/Talk2View/Testing/Python/run_slicer_tests.py" \
             > "$SF_TEST_OUT/slicer-stdout.log" 2>&1 || code=$?
           echo "$code" > "$SF_TEST_OUT/slicer-exit-code.txt"
           echo "Slicer exited with $code"
@@ -181,8 +181,8 @@ jobs:
           QT_OPENGL: desktop
         run: |
           New-Item -ItemType Directory -Force -Path $env:SF_TEST_OUT | Out-Null
-          $modules = Join-Path $env:GITHUB_WORKSPACE 'SlicerFlow'
-          $script = Join-Path $env:GITHUB_WORKSPACE 'SlicerFlow\Testing\Python\run_slicer_tests.py'
+          $modules = Join-Path $env:GITHUB_WORKSPACE 'Talk2View'
+          $script = Join-Path $env:GITHUB_WORKSPACE 'Talk2View\Testing\Python\run_slicer_tests.py'
           try {
             # Slicer.exe is a GUI-subsystem launcher: wait on its handle.
             $p = Start-Process -FilePath 'C:\Slicer\Slicer.exe' -ArgumentList '--testing', '--no-splash', '--additional-module-paths', "`"$modules`"", '--python-script', "`"$script`"" -PassThru
