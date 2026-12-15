@@ -1,5 +1,6 @@
 """The module panel's shared looks: muted secondary text, the colour that marks a state
-(running, busy, a problem), and the primary button in Talk2View's Teal. Colours come from
+(running, busy, a problem), and the buttons: the primary one in Talk2View's Teal, the
+secondary one outlined in it. Colours come from
 the widget's palette, or are picked for a light or a dark palette, so the panel reads the
 same in Slicer's light and dark styles. They are read when a widget is styled, so a style
 switched while Slicer runs takes effect the next time the module is opened.
@@ -16,6 +17,8 @@ import qt
 TEAL = "#26C8B8"
 SMOKE = "#021C25"
 STONE = "#9AA4A8"
+MIST = "#CAEBEB"
+ASH = "#354951"
 AMBER = "#F0A74A"
 RUST = "#BB524E"
 #: Text in a state's colour, (on a light palette, on a dark palette): the accent, or the
@@ -149,4 +152,25 @@ def primary_button_style(widget, family=None):
     ).format(
         fill=fill.name(), text=SMOKE, hover=fill.lighter(110).name(),
         pressed=fill.darker(110).name(), off=STONE, font=font,
+    )
+
+
+def secondary_button_style(widget, family=None):
+    """A stylesheet for the button that stands in for the primary one (Stop chat for Start
+    chat), as the brand's outlined buttons: a thin Teal outline, square corners and no
+    fill, the same size as the primary button. Hovered, it takes Mist on a light palette
+    and Ash on a dark one; its text stays the palette's, so it reads on either."""
+    dark = is_dark(widget)
+    text = widget.palette.color(qt.QPalette.WindowText).name()
+    font = "font-family: '{}'; ".format(family) if family else ""
+    return (
+        "QPushButton {{ background-color: transparent; color: {text}; "
+        "border: 1px solid {teal}; border-radius: 0px; padding: 7px 13px; "
+        "{font}font-weight: 600; }}"
+        "QPushButton:hover {{ background-color: {hover}; color: {hover_text}; }}"
+        "QPushButton:pressed {{ background-color: {teal}; color: {smoke}; }}"
+        "QPushButton:disabled {{ border-color: {off}; color: {off}; }}"
+    ).format(
+        text=text, teal=TEAL.lower(), hover=ASH if dark else MIST,
+        hover_text=text if dark else SMOKE, smoke=SMOKE, off=STONE, font=font,
     )

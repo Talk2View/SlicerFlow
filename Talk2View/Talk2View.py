@@ -130,7 +130,7 @@ class Talk2ViewWidget(ScriptedLoadableModuleWidget):
         self.titleLabel.setFont(panel_style.brand_font(
             self.titleLabel, self.brandFamily, point_delta=4, weight=qt.QFont.Bold))
         titles.addWidget(self.titleLabel)
-        self.subtitleLabel = panel_style.muted_label(_("AI assistant for 3D Slicer, by Talk2View"))
+        self.subtitleLabel = panel_style.muted_label(_("AI assistant for 3D Slicer"))
         self.subtitleLabel.setFont(panel_style.brand_font(self.subtitleLabel, self.brandFamily))
         titles.addWidget(self.subtitleLabel)
         header.addLayout(titles, 1)
@@ -248,10 +248,10 @@ class Talk2ViewWidget(ScriptedLoadableModuleWidget):
         return pixmap
 
     def _styleStartButton(self, running):
-        """Start chat is the panel's one main action, in the accent colour; Stop chat is an
-        ordinary button."""
-        self.startButton.setStyleSheet(
-            "" if running else panel_style.primary_button_style(self.startButton, self.brandFamily))
+        """Start chat is the panel's one main action, in Teal; Stop chat is the brand's
+        outlined button, so it is never Slicer's own highlight colour."""
+        style = panel_style.secondary_button_style if running else panel_style.primary_button_style
+        self.startButton.setStyleSheet(style(self.startButton, self.brandFamily))
 
     def _statusLine(self, running, dockStatus):
         """``(text, state)`` for the status line. The chat panel's own line wins: a step

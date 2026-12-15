@@ -138,7 +138,7 @@ class PanelTest(unittest.TestCase):
 
     def test_the_header_names_the_product(self):
         self.assertEqual(self.widget.titleLabel.text, "Talk2View")
-        self.assertIn("Talk2View", self.widget.subtitleLabel.text)
+        self.assertEqual(self.widget.subtitleLabel.text, "AI assistant for 3D Slicer")
 
     def test_the_status_line_says_what_the_chat_is_doing(self):
         line = self.widget._statusLine
@@ -161,9 +161,18 @@ class PanelTest(unittest.TestCase):
 
     def test_start_is_the_primary_action_and_stop_is_not(self):
         self.widget._styleStartButton(False)
-        self.assertIn("background-color", self.widget.startButton.styleSheet)
+        self.assertIn("background-color: #26c8b8", self.widget.startButton.styleSheet.lower())
         self.widget._styleStartButton(True)
-        self.assertNotIn("background-color", self.widget.startButton.styleSheet)
+        self.assertIn("background-color: transparent", self.widget.startButton.styleSheet)
+
+    def test_stop_is_the_brands_outlined_button_not_slicers_own(self):
+        """Left unstyled, Stop chat took Slicer's highlight colour, which is not the brand's.
+        It is the brand's secondary button: a thin Teal outline, square corners, no fill."""
+        self.widget._styleStartButton(True)
+        style = self.widget.startButton.styleSheet.lower()
+        self.assertIn("border: 1px solid #26c8b8", style)
+        self.assertIn("border-radius: 0", style)
+        self.assertIn("space grotesk", style)
 
     def test_the_header_uses_the_brand_mark_and_typeface(self):
         pixmap = self.widget.logoLabel.pixmap
