@@ -129,3 +129,19 @@ def test_the_consent_notice_names_every_package_starting_the_chat_installs():
     user agrees to must say so."""
     assert "Talk2View SDK" in config.CONSENT_NOTICE
     assert "sounddevice" in config.CONSENT_NOTICE
+
+
+def test_the_notice_says_what_leaves_the_computer_in_a_few_short_lines():
+    notice = config.CONSENT_NOTICE
+    for words in ("Talk2View's AI", "what you type or dictate", "patient's name",
+                  "screenshots, only the ones you approve", "PyPI",
+                  "not clinical use"):
+        assert words in notice
+    assert len(notice.splitlines()) <= 6
+
+
+def test_starting_the_chat_agrees_to_the_terms_and_the_privacy_policy():
+    assert config.TERMS_URL == "https://talk2view.com/legal/terms-of-use"
+    for url, words in ((config.TERMS_URL, "Terms of Use"), (config.PRIVACY_URL, "Privacy Policy")):
+        assert '<a href="{}">{}</a>'.format(url, words) in config.AGREEMENT
+    assert config.AGREEMENT.startswith("By starting the chat, you agree to")

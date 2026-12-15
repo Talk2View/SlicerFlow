@@ -8,6 +8,7 @@ switched while Slicer runs takes effect the next time the module is opened.
 Runs on Slicer's main thread.
 """
 
+import html
 import os
 
 import qt
@@ -134,9 +135,25 @@ class FittedBody(qt.QWidget):
             self.updateGeometry()  # a new width wraps the lines anew: a new height
 
     def _fitted(self, layout, size):
+        """``size`` with the height the wrapped lines take at this width: no more, since a
+        wrapped rich-text label measures its minimum at its narrowest width, and the
+        layout would hand the difference out as gaps between the lines."""
         if layout.hasHeightForWidth() and self.width > 0:
-            size.setHeight(max(size.height(), layout.totalHeightForWidth(self.width)))
+            size.setHeight(layout.totalHeightForWidth(self.width))
         return size
+
+
+def bulleted_html(text):
+    """Plain ``text`` as rich text for a label, its "\u2022 " lines indented so their
+    wrapped lines stay under their first word (plain text wraps them to the margin)."""
+    parts = []
+    for line in text.splitlines():
+        if line.startswith("\u2022 "):
+            parts.append('<p style="margin: 0 0 0 12px; text-indent: -12px;">\u2022 {}</p>'.format(
+                html.escape(line[2:])))
+        else:
+            parts.append('<p style="margin: 0;">{}</p>'.format(html.escape(line)))
+    return "".join(parts)
 
 
 def muted_label(text=""):

@@ -154,6 +154,22 @@ class Talk2ViewWidget(ScriptedLoadableModuleWidget):
         self._styleStartButton(False)
         column.addWidget(self.startButton)
 
+        # Until the chat has been started once: what it sends, and what starting it agrees
+        # to, as fine print under the button it is about.
+        self.consentBox = qt.QWidget()
+        consent = qt.QVBoxLayout(self.consentBox)
+        consent.setContentsMargins(0, 0, 0, 0)
+        consent.setSpacing(8)
+        self.consentLabel = panel_style.muted_label(panel_style.bulleted_html(config.CONSENT_NOTICE))
+        self.consentLabel.textFormat = qt.Qt.RichText
+        consent.addWidget(self.consentLabel)
+        self.agreementLabel = panel_style.muted_label(config.AGREEMENT)
+        self.agreementLabel.textFormat = qt.Qt.RichText
+        self.agreementLabel.openExternalLinks = True
+        consent.addWidget(self.agreementLabel)
+        self.consentBox.setVisible(False)
+        column.addWidget(self.consentBox)
+
         # The user's own tool packs: listed, turned on or off, applied by a restart.
         self.toolsSection = tools_panel.ToolsSection(bodyLayout, restart=self._restartChat)
 
@@ -255,14 +271,16 @@ class Talk2ViewWidget(ScriptedLoadableModuleWidget):
 
     def _statusLine(self, running, dockStatus):
         """``(text, state)`` for the status line. The chat panel's own line wins: a step
-        under way ends in "…" ("busy"), its "Chat stopped." and the notice a chat never
-        started shows are "idle", anything else is a problem the user may need to act on."""
+        under way ends in "…" ("busy"), its "Chat stopped." is "idle", the notice a chat never
+        started shows is "Chat not started" (the notice is under Start chat), anything else is a problem the user may need to act on."""
         if dockStatus:
             if dockStatus.endswith("…"):
                 return dockStatus, "busy"
             if dockStatus == chat_dock.STOPPED:
                 return "Chat stopped", "idle"
-            if dockStatus in (config.CONSENT_NOTICE, chat_dock.INSTALL_NOTICE):
+            if dockStatus == config.CONSENT_NOTICE:
+                return config.NOT_STARTED, "idle"  # the notice itself is under Start chat
+            if dockStatus == chat_dock.INSTALL_NOTICE:
                 return dockStatus, "idle"  # what Start chat will do: news, not a problem
             return dockStatus, "problem"
         if running:
@@ -276,8 +294,10 @@ class Talk2ViewWidget(ScriptedLoadableModuleWidget):
         self.startButton.text = _("Stop chat") if running else _("Start chat")
         self._styleStartButton(running)
         panel = self.chatDock
-        text, state = self._statusLine(running, panel.status if panel is not None else "")
+        dockStatus = panel.status if panel is not None else ""
+        text, state = self._statusLine(running, dockStatus)
         self._status(text, state)
+        self.consentBox.setVisible(dockStatus == config.CONSENT_NOTICE)
         self.statusLabel.toolTip = self._statusDetail(running, panel)
         self.toolsSection.refresh()
 

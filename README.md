@@ -20,8 +20,9 @@ lists the assistant's tools, which you can switch off or extend with your own.
   DICOM is often named after the patient), sizes, spacing, value ranges, segment names and
   measurements, and any screenshot you approve. The descriptions of the tools and skills
   the assistant can use, your own included, are sent too. The image data itself never
-  leaves your computer except in a screenshot you approve. See the
-  [Talk2View privacy policy](https://talk2view.com/legal/privacy-policy).
+  leaves your computer except in a screenshot you approve. Starting the chat agrees to
+  Talk2View's [Terms of Use](https://talk2view.com/legal/terms-of-use) and
+  [Privacy Policy](https://talk2view.com/legal/privacy-policy).
 - **Not for clinical use.** This extension is for research and education. Answers can be
   wrong: check them before you act on them.
 - **License:** MIT (`LICENSE.txt`). The bundled Space Grotesk fonts are under the SIL Open
@@ -31,7 +32,8 @@ lists the assistant's tools, which you can switch off or extend with your own.
 
 1. Install the **Talk2View** extension from Slicer's **Extensions Manager** and restart
    Slicer. It adds the Talk2View module.
-2. Open the module (**Modules → Talk2View → Talk2View**). It says what the chat sends.
+2. Open the module (**Modules → Talk2View → Talk2View**). Under **Start chat** it lists
+   what the chat sends.
    Press **Start chat**, and the chat opens in the **Talk2View** panel on the right. The first time, this installs the Talk2View SDK
    (`talk2view==0.5.1`) from PyPI into Slicer's Python, and on Windows and Linux also
    `sounddevice`, which dictation records through. From then on the chat starts by

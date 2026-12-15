@@ -245,7 +245,7 @@ class ChatDockTest(unittest.TestCase):
         chat_dock.remove()
         self.dock = chat_dock.ensure()
         self.assertEqual(self.dock.status, "Chat stopped.")
-        self.assertFalse(self.dock.privacyLink.visible)
+        self.assertFalse(self.dock.agreementLabel.visible)
         self.assertTrue(self.dock.statusRow.visible)
         self.assertEqual(self.dock.actionButton.text, "Start chat")
         self.dock.actionButton.click()
@@ -375,8 +375,8 @@ class ChatDockTest(unittest.TestCase):
         self.assertEqual(engine.requests, [])
         self.assertTrue(dock.shown)
         self.assertEqual(dock.status, config.CONSENT_NOTICE)
-        self.assertTrue(dock.privacyLink.visible)
-        self.assertIn(config.PRIVACY_URL, dock.privacyLink.text)
+        self.assertTrue(dock.agreementLabel.visible)
+        self.assertEqual(dock.agreementLabel.text, config.AGREEMENT)
         self.assertEqual(dock.actionButton.text, "Start chat")
         self.assertFalse(chat_dock.consented())
 
@@ -428,11 +428,9 @@ class ChatDockTest(unittest.TestCase):
         self.dock.actionButton.click()  # the user's Start chat may install it
         self.assertEqual(asked[-1], {"install": True})
 
-    def test_the_notice_names_what_leaves_the_computer(self):
-        notice = config.CONSENT_NOTICE
-        for words in ("Talk2View's servers", "PyPI", "what you type", "screenshot",
-                      "Nothing is sent until you press Start chat"):
-            self.assertIn(words, notice)
+    def test_the_agreement_links_open_in_the_browser(self):
+        self.assertEqual(self.dock.agreementLabel.textFormat, qt.Qt.RichText)
+        self.assertTrue(self.dock.agreementLabel.openExternalLinks)
 
     # ── The chat lock ──
 

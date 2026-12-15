@@ -130,13 +130,13 @@ class ChatDock:
         self.statusLabel.textFormat = qt.Qt.PlainText
         self.statusLabel.setTextInteractionFlags(qt.Qt.TextSelectableByMouse)
         texts.addWidget(self.statusLabel)
-        # Under the notice only (``_show_stopped``): where the privacy policy is.
-        self.privacyLink = qt.QLabel('<a href="{0}">Talk2View privacy policy</a>'.format(
-            config.PRIVACY_URL))
-        self.privacyLink.textFormat = qt.Qt.RichText
-        self.privacyLink.openExternalLinks = True
-        self.privacyLink.setVisible(False)
-        texts.addWidget(self.privacyLink)
+        # Under the notice only (``_show_stopped``): what Start chat agrees to, with links.
+        self.agreementLabel = qt.QLabel(config.AGREEMENT)
+        self.agreementLabel.textFormat = qt.Qt.RichText
+        self.agreementLabel.wordWrap = True
+        self.agreementLabel.openExternalLinks = True
+        self.agreementLabel.setVisible(False)
+        texts.addWidget(self.agreementLabel)
         self.actionButton = qt.QPushButton()
         row.addLayout(texts, 1)
         row.addWidget(self.actionButton, 0, qt.Qt.AlignTop)
@@ -217,7 +217,7 @@ class ChatDock:
         clear later ("unreachable")."""
         self._kind = kind
         self.statusLabel.text = text
-        self.privacyLink.setVisible(text == config.CONSENT_NOTICE)
+        self.agreementLabel.setVisible(text == config.CONSENT_NOTICE)
         self._action = action[1] if action else None
         self.actionButton.text = action[0] if action else ""
         self.actionButton.setVisible(action is not None)

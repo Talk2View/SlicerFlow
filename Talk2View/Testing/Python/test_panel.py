@@ -164,8 +164,51 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(line(True, "Talk2View can't be reached."),
                          ("Talk2View can't be reached.", "problem"))
         self.assertEqual(line(False, ""), ("Chat stopped", "idle"))
-        # Never started: the notice of what Start chat sends is news, not a problem.
-        self.assertEqual(line(False, config.CONSENT_NOTICE), (config.CONSENT_NOTICE, "idle"))
+        # Never started: a short line; the notice of what Start chat sends is under the
+        # button, and it is news, not a problem.
+        self.assertEqual(line(False, config.CONSENT_NOTICE), (config.NOT_STARTED, "idle"))
+
+    def test_before_the_first_start_the_notice_and_agreement_are_under_start_chat(self):
+        self._never_started()
+        widget = self.widget
+        self.assertEqual(widget.statusLabel.text, config.NOT_STARTED)
+        self.assertFalse(widget.consentBox.isHidden())
+        from Talk2ViewLib import panel_style
+
+        self.assertEqual(widget.consentLabel.text, panel_style.bulleted_html(config.CONSENT_NOTICE))
+        self.assertIn("patient&#x27;s name", widget.consentLabel.text)
+        self.assertEqual(widget.agreementLabel.text, config.AGREEMENT)
+        self.assertTrue(widget.agreementLabel.openExternalLinks)
+        previous = slicer.util.moduleSelector().selectedModule
+        self.addCleanup(slicer.util.selectModule, previous or "Welcome")
+        slicer.util.selectModule("Talk2View")
+        _settle()
+        panel = slicer.modules.talk2view.widgetRepresentation()
+        self.assertLess(widget.startButton.mapTo(panel, qt.QPoint(0, 0)).y(),
+                        widget.consentBox.mapTo(panel, qt.QPoint(0, 0)).y())
+
+    def test_after_the_first_start_the_notice_is_gone(self):
+        self._never_started()
+        qt.QSettings().setValue(config.SETTINGS_CONSENTED, True)
+        self.widget.chatDock._show_stopped()
+        self.assertTrue(self.widget.consentBox.isHidden())
+        self.assertEqual(self.widget.statusLabel.text, "Chat stopped")
+
+    def _never_started(self):
+        """The chat as if never started, for this test only."""
+        settings = qt.QSettings()
+        saved = settings.value(config.SETTINGS_CONSENTED)
+
+        def restore():
+            if saved is None:
+                settings.remove(config.SETTINGS_CONSENTED)
+            else:
+                settings.setValue(config.SETTINGS_CONSENTED, saved)
+            self.widget.chatDock._show_stopped()
+
+        self.addCleanup(restore)
+        settings.remove(config.SETTINGS_CONSENTED)
+        self.widget.chatDock._show_stopped()
 
     def test_a_refused_start_shows_a_problem(self):
         self.widget.connection = lambda: config.Connection("", UNREACHABLE_ENGINE, "")

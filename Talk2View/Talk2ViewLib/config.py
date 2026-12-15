@@ -39,17 +39,27 @@ NO_PARTNER_KEY = (
     "Resources/partner.json."
 )
 
-#: What the chat panel says before the chat has ever been started: what leaves this
-#: computer once it is. Nothing does until the user presses Start chat.
+#: What leaves this computer once the chat is started, shown under Start chat until the
+#: user has started it once (and in the chat panel, if it is opened before then). Nothing
+#: is sent, and nothing installed, until the user presses Start chat.
 CONSENT_NOTICE = (
-    "The chat runs on Talk2View's servers. Starting it installs the Talk2View SDK from "
-    "PyPI (the first time), and on Windows and Linux the sounddevice package too, for "
-    "dictation. It then sends Talk2View what you type or dictate, what the "
-    "assistant's tools find in your scene (such as the names of what is loaded, which for "
-    "DICOM data can include the patient's name), and any screenshot you approve, for "
-    "Talk2View's AI models to answer. Nothing is sent until you press Start chat."
+    "Starting the chat sends Talk2View's AI:\n"
+    "\u2022 what you type or dictate\n"
+    "\u2022 names in your scene (for DICOM, this can include the patient's name)\n"
+    "\u2022 screenshots, only the ones you approve\n"
+    "The first start installs the Talk2View SDK from PyPI (and sounddevice on Windows and "
+    "Linux, for dictation).\n"
+    "For research and education, not clinical use."
 )
+#: The status line before the chat has ever been started: the notice says the rest.
+NOT_STARTED = "Chat not started"
 PRIVACY_URL = "https://talk2view.com/legal/privacy-policy"
+TERMS_URL = "https://talk2view.com/legal/terms-of-use"
+#: Under the notice, with links: what pressing Start chat agrees to.
+AGREEMENT = (
+    'By starting the chat, you agree to the <a href="{terms}">Terms of Use</a> and '
+    '<a href="{privacy}">Privacy Policy</a>.'
+).format(terms=TERMS_URL, privacy=PRIVACY_URL)
 
 MIN_SLICER = (5, 12)
 UNSUPPORTED_MESSAGE = (
