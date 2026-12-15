@@ -59,6 +59,58 @@ class SceneToolsTest(SceneTestCase):
         self.assertEqual(scene.load_sample_data("sflocal"), "Loaded: SFLocal.")
         self.assertIsNotNone(slicer.mrmlScene.GetFirstNodeByName("SFLocal"))
 
+    def test_a_slow_download_keeps_slicer_responsive_and_shows_its_progress(self):
+        """Slicer's own download ran on the main thread: a 279 MB sample on a slow line
+        froze all of Slicer, the chat included, for minutes with no sign of progress. The
+        file now comes down on another thread while Slicer keeps painting, and the
+        status bar says how far it is; only loading it runs on the main thread."""
+        import threading
+        import urllib.request
+
+        import qt
+        import SampleData
+
+        source_file = os.path.join(tempfile.mkdtemp(), "sf-slow.nrrd")
+        slicer.util.saveNode(make_volume("Source"), source_file)
+        slicer.mrmlScene.Clear(0)
+        cached_name = "sf-slow-{}.nrrd".format(os.getpid())
+        SampleData.SampleDataLogic.registerCustomSampleDataSource(
+            category=LOCAL_SAMPLE_CATEGORY, sampleName="SFSlow",
+            uris=pathlib.Path(source_file).as_uri(), fileNames=cached_name, nodeNames="SFSlow")
+        cache = slicer.mrmlScene.GetCacheManager().GetRemoteCacheDirectory()
+        self.addCleanup(slicer.modules.sampleDataSources.pop, LOCAL_SAMPLE_CATEGORY, None)
+        self.addCleanup(lambda: os.path.exists(os.path.join(cache, cached_name))
+                        and os.remove(os.path.join(cache, cached_name)))
+
+        retrieve = urllib.request.urlretrieve
+        downloads = []
+
+        def slow_retrieve(url, filename=None, reporthook=None, data=None):
+            downloads.append(threading.current_thread() is threading.main_thread())
+            if reporthook is not None:
+                reporthook(1, 512, 1024)  # half way
+            threading.Event().wait(0.8)
+            return retrieve(url, filename, reporthook, data)
+
+        self.addCleanup(setattr, urllib.request, "urlretrieve", retrieve)
+        urllib.request.urlretrieve = slow_retrieve
+        ticks = []
+        timer = qt.QTimer()
+        timer.setInterval(50)
+        timer.connect("timeout()", lambda: ticks.append(1))
+        timer.start()
+        self.addCleanup(timer.stop)
+        messages = []
+        status = slicer.util.mainWindow().statusBar()
+        status.connect("messageChanged(QString)", messages.append)
+        self.addCleanup(status.disconnect, "messageChanged(QString)", messages.append)
+
+        self.assertEqual(scene.load_sample_data("SFSlow"), "Loaded: SFSlow.")
+        self.assertEqual(downloads, [False])  # off the main thread
+        self.assertGreater(len(ticks), 5)  # Slicer's main thread kept running meanwhile
+        self.assertTrue(any("Downloading SFSlow" in m and "50%" in m for m in messages), messages)
+        self.assertIsNotNone(slicer.mrmlScene.GetFirstNodeByName("SFSlow"))
+
     def test_load_file_loads_a_volume(self):
         path = os.path.join(tempfile.mkdtemp(), "head.nrrd")
         slicer.util.saveNode(make_volume("Head"), path)

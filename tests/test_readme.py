@@ -4,7 +4,7 @@ import ast
 import os
 import re
 
-from conftest import FREEZE_WARNING, REPO, tools_that_ask_first
+from conftest import LONG_DOWNLOAD_WARNING, REPO, tools_that_ask_first
 
 
 def _tool_names():
@@ -33,7 +33,7 @@ def test_the_asks_first_markers_name_the_tools_that_ask():
 
 
 def test_the_readme_says_a_sample_download_freezes_slicer():
-    assert FREEZE_WARNING in _readme()
+    assert LONG_DOWNLOAD_WARNING in _readme()
 
 
 def test_the_readme_says_every_tool_that_asks_asks_every_time():

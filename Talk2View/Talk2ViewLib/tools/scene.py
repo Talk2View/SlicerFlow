@@ -1,8 +1,11 @@
 """Tools that read the scene or add data to it."""
 
 import json
+import logging
 import os
+import threading
 
+import qt
 import slicer
 
 from talk2view import tool
@@ -100,9 +103,9 @@ def list_sample_data() -> str:
 
 @tool(permission=True)
 def load_sample_data(name: str) -> str:
-    """Download one of 3D Slicer's sample data sets and load it into the scene. 3D Slicer
-    stops responding while it downloads, and the first download of a sample can take a
-    minute; after that it comes from the cache. Say so before you call it.
+    """Download one of 3D Slicer's sample data sets and load it into the scene. The first
+    download of a large sample can take a few minutes (3D Slicer shows its progress in
+    the status bar); after that it comes from the cache. Say so before you call it.
 
     Args:
         name: The sample's name, as list_sample_data gives it, for example MRHead, CTChest or CTACardio.
@@ -113,11 +116,92 @@ def load_sample_data(name: str) -> str:
         raise ValueError("Unknown sample {!r}. list_sample_data lists the ones there are.".format(name))
     import SampleData
 
+    _download_keeping_slicer_responsive(source)
+    # The files are in the cache now: this checks them and loads them, on the main thread.
     loaded = SampleData.SampleDataLogic().downloadFromSource(source)
     names = [node.GetName() for node in loaded if hasattr(node, "GetName")]
     if not names:
         raise RuntimeError("Loading {} failed.".format(source.sampleName))
     return "Loaded: {}.".format(", ".join(names))
+
+
+class _Progress:
+    """What a download on another thread has to say, for the main thread to show: the
+    last progress line and every message, in order."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._messages = []
+        self.percent = None
+        self.total = ""
+
+    def add(self, message):
+        with self._lock:
+            self._messages.append(message)
+
+    def take(self):
+        with self._lock:
+            messages, self._messages = self._messages, []
+        return messages
+
+
+def _download_keeping_slicer_responsive(source):
+    """Download ``source``'s files into Slicer's cache on another thread, as Slicer's own
+    ``SampleDataLogic.downloadFile`` does (its URL rules, its checksums), while the main
+    thread keeps painting: the chat, the views, and the status bar's progress line.
+
+    Slicer's download runs on the main thread, and the SDK runs every tool there: a large
+    sample on a slow line froze all of Slicer for minutes with no sign of progress. User
+    input waits until the download ends, as in the Sample Data module, so nothing can
+    change the scene under it. A file without a name of its own (one named from its URL)
+    is left for ``downloadFromSource`` to fetch the old way."""
+    import SampleData
+
+    files = [(uri, file_name, checksum) for uri, file_name, checksum in zip(
+        source.uris, source.fileNames, source.checksums) if file_name]
+    if not files:
+        return
+    folder = slicer.mrmlScene.GetCacheManager().GetRemoteCacheDirectory()
+    os.makedirs(folder, exist_ok=True)
+    progress = _Progress()
+    logic = SampleData.SampleDataLogic()
+    # Never Slicer's logging from the other thread: the main thread logs what it said.
+    logic.logMessage = lambda message, logLevel=logging.DEBUG: progress.add((logLevel, message))
+
+    def report(blocks, block_size, total_size):
+        if total_size > 0:
+            progress.percent = min(int(100.0 * blocks * block_size / total_size), 100)
+            progress.total = logic.humanFormatSize(total_size)
+
+    logic.reportHook = report
+    failure = []
+
+    def download():
+        try:
+            for uri, file_name, checksum in files:
+                logic.downloadFile(uri, folder, file_name, checksum)
+        except BaseException as exc:  # re-raised on the main thread
+            failure.append(exc)
+
+    worker = threading.Thread(target=download, name="Talk2View sample download", daemon=True)
+    worker.start()
+    status = slicer.util.mainWindow().statusBar() if slicer.util.mainWindow() else None
+    try:
+        while worker.is_alive():
+            slicer.app.processEvents(qt.QEventLoop.ExcludeUserInputEvents)
+            worker.join(0.05)
+            for level, message in progress.take():
+                logging.log(level, "SampleData: %s", message)
+            if status is not None and progress.percent is not None:
+                status.showMessage("Downloading {}: {}% of {}".format(
+                    source.sampleName, progress.percent, progress.total))
+    finally:
+        for level, message in progress.take():
+            logging.log(level, "SampleData: %s", message)
+        if status is not None:
+            status.clearMessage()
+    if failure:
+        raise failure[0]
 
 
 @tool(permission=True)
@@ -162,10 +246,10 @@ PRESENTATION = {
     "load_sample_data": {
         "activity": "Downloading sample data",
         # Not destructive in the usual sense, but the card is the only place the user is
-        # warned before a download that freezes Slicer, and a warning needs the flag.
+        # warned before a long download, and a warning needs the flag.
         "destructive": True,
-        "warning": "3D Slicer stops responding while it downloads, which can take a minute "
-                   "the first time. You cannot stop it.",
+        "warning": "A large sample can take a few minutes to download the first time; the "
+                   "progress shows in 3D Slicer's status bar. You cannot stop it.",
     },
     "load_file": {
         "activity": "Loading a file",

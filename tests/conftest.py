@@ -15,10 +15,10 @@ for path in (os.path.join(REPO, "Talk2View"), os.path.join(REPO, "scripts")):
         sys.path.insert(0, path)
 
 TOOLS_DIR = os.path.join(REPO, "Talk2View", "Talk2ViewLib", "tools")
-#: ``load_sample_data`` downloads on Slicer's main thread, so nothing repaints, Stop cannot
-#: be pressed and there is no progress until it is done. The approval card, the model and
-#: the README all have to say so, in these words.
-FREEZE_WARNING = "stops responding while it downloads"
+#: ``load_sample_data`` can take minutes for a large sample, and Stop cannot cut it short
+#: (Slicer keeps painting and shows the progress, but takes no input until it is done). The
+#: approval card, the model and the README all have to say so, in these words.
+LONG_DOWNLOAD_WARNING = "can take a few minutes"
 
 
 def _module(path):

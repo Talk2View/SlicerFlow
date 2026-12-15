@@ -58,7 +58,7 @@ time: there is no "always allow".
 |---|---|
 | `get_scene_context` | Lists the volumes, segmentations, models and markups, the layout and where each slice view is |
 | `list_sample_data` | Lists Slicer's sample data sets |
-| `load_sample_data` (asks first) | Downloads and loads a sample data set. 3D Slicer stops responding while it downloads, a minute or so the first time |
+| `load_sample_data` (asks first) | Downloads and loads a sample data set. A large one can take a few minutes the first time; 3D Slicer shows the progress in its status bar |
 | `load_file` (asks first) | Loads a volume, segmentation, model or markups file from your computer (not scenes or DICOM folders) |
 | `set_layout` | conventional, four-up, 3d-only, red-only, yellow-only, green-only, dual-3d |
 | `navigate_slice` | Moves a slice view to an offset, or by an amount |

@@ -448,7 +448,7 @@ class ToolsPanelTest(unittest.TestCase):
         self.assertEqual([name for name, _what in rows], [
             "get_scene_context", "list_sample_data", "load_sample_data (asks first)", "load_file (asks first)"])
         self.assertTrue(rows[0][1].startswith("Describe the 3D Slicer scene"))
-        self.assertIn("stops responding", self.section.toolTree.topLevelItem(2).toolTip(0))
+        self.assertIn("can take a few minutes", self.section.toolTree.topLevelItem(2).toolTip(0))
         # The row already says what it is and how many tools; its tooltip, which file.
         self.assertTrue(self.section.detailLabel.isHidden())
         self.assertFalse(self.section.editButton.isHidden())
