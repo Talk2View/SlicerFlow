@@ -138,5 +138,6 @@ you press **Restart chat**.
 
 ## Developers
 
-Running Talk2View from a checkout, its tests, its settings and how it fits together are
-in [DEVELOPING.md](DEVELOPING.md).
+Running Talk2View from a checkout, its tests, its settings, releasing a version and how
+it fits together are in [DEVELOPING.md](DEVELOPING.md). What changed in each version is in
+[CHANGELOG.md](CHANGELOG.md).
