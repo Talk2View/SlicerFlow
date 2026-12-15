@@ -133,7 +133,7 @@ def test_the_consent_notice_names_every_package_starting_the_chat_installs():
 
 def test_the_notice_says_what_leaves_the_computer_in_a_few_short_lines():
     notice = config.CONSENT_NOTICE
-    for words in ("Talk2View's AI", "what you type or dictate", "patient's name",
+    for words in ("Talk2View's AI", "what you type or dictate", "names in your scene",
                   "screenshots, only the ones you approve", "PyPI",
                   "not clinical use"):
         assert words in notice

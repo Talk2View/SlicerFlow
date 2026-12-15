@@ -45,7 +45,7 @@ NO_PARTNER_KEY = (
 CONSENT_NOTICE = (
     "Starting the chat sends Talk2View's AI:\n"
     "\u2022 what you type or dictate\n"
-    "\u2022 names in your scene (for DICOM, this can include the patient's name)\n"
+    "\u2022 names in your scene\n"
     "\u2022 screenshots, only the ones you approve\n"
     "The first start installs the Talk2View SDK from PyPI (and sounddevice on Windows and "
     "Linux, for dictation).\n"

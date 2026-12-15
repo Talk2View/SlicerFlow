@@ -176,7 +176,7 @@ class PanelTest(unittest.TestCase):
         from Talk2ViewLib import panel_style
 
         self.assertEqual(widget.consentLabel.text, panel_style.bulleted_html(config.CONSENT_NOTICE))
-        self.assertIn("patient&#x27;s name", widget.consentLabel.text)
+        self.assertIn("names in your scene", widget.consentLabel.text)
         self.assertEqual(widget.agreementLabel.text, config.AGREEMENT)
         self.assertTrue(widget.agreementLabel.openExternalLinks)
         previous = slicer.util.moduleSelector().selectedModule
