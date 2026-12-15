@@ -103,29 +103,81 @@ editable SDK alone, whatever its version. For the unit tests,
 
 ## Release
 
-Users get the `release` branch, not `main`: the Extensions Index entry
+### How users get a version
+
+Users get the `release` branch, never `main`: the Extensions Index entry
 (`Talk2View.json` in [Slicer/ExtensionsIndex](https://github.com/Slicer/ExtensionsIndex))
 names it as `scm_revision`. Slicer's build servers rebuild extensions from it every night,
 and Slicer offers the new build as an update the next day (the module panel says "A new
-version of Talk2View is available." when Slicer's update check finds one).
-
-Work on `main`. To ship what is on it, once both test suites and the repository's CI pass:
-
-```
-scripts/release.sh 1.0.1
-```
-
-It raises `VERSION` in `Talk2View/Talk2ViewLib/config.py`, commits "Release 1.0.1", tags
-it `v1.0.1`, pushes both, and moves `release` to it. Raise the last number for fixes, the
-middle one for new features, the first for changes that break what users rely on.
+version of Talk2View is available." when Slicer's update check finds one). The entry, in
+`main` and in the stable branch alike, never changes again: a release only moves `release`.
 
 Slicer itself numbers no extension: the Extensions Manager knows each build by its commit
-and date, and offers an update whenever `release` has moved. The module panel shows both:
-"Version 1.0.1 (abc1234)", the commit Slicer built (or, from a checkout, the checkout's),
-so a bug report says exactly what someone runs.
+and date. Our own number is `VERSION` in `Talk2View/Talk2ViewLib/config.py`, and the module
+panel shows both, "Version 1.0.1 (abc1234)", so a bug report says exactly what someone
+runs.
 
-To ship a fix without what else is on `main`, commit it on `release` itself, tag it, and
-merge `release` back into `main`.
+### The rules
+
+- `main` is always releasable: every change reaches it through CI, and work that is not
+  ready waits on a branch.
+- Only `scripts/release.sh` moves `release`, and only forward (a fast-forward, never a
+  force push). Users' Slicer must never be offered a build older than the one it has.
+- A version is the exact commit CI passed, tagged `vX.Y.Z` (annotated), with its notes
+  from `CHANGELOG.md` on the GitHub release page. A tag is never moved or reused.
+- [Semantic Versioning](https://semver.org): raise the last number for fixes, the middle
+  one for new features, the first for changes that break what users rely on (a setting,
+  a tool name, a minimum Slicer version).
+- Each change users would notice adds a line under **Unreleased** in `CHANGELOG.md`, in
+  the same commit.
+
+### Releasing
+
+On an up-to-date `main`, with the GitHub CLI signed in (`gh auth login`):
+
+```
+SLICER_APP=/Applications/Slicer5.12.4.app scripts/release.sh 1.0.1
+```
+
+1. It checks first and changes nothing if any check fails: a clean tree equal to
+   `origin/main`, a number above the last release, `release` able to fast-forward, notes
+   under Unreleased, the CMake lists, the unit tests and, with `SLICER_APP` set, the
+   in-Slicer suite on this Mac (CI runs it on Linux and Windows only). It then shows the
+   commits and notes that ship and asks before going on.
+2. It commits "Release 1.0.1" (the new `VERSION`, Unreleased moved under "1.0.1 (date)"),
+   pushes it and waits for CI to pass on that commit.
+3. It pushes the tag `v1.0.1` and moves `release` to it in one atomic push (both or
+   neither), then publishes the GitHub release.
+
+If CI fails in step 2, nothing reached users. Was it flaky? Rerun the CI job, then run the
+script again with the same number: it picks up from the "Release" commit. A real bug: fix
+it on `main` and release the next number (1.0.2); 1.0.1 is skipped.
+
+Users have the new version the day after. The next morning, check that Talk2View built
+on [Slicer's CDash](https://slicer.cdash.org) (the SlicerPreview and SlicerStable
+projects), then update it from the Extensions Manager and try it.
+
+### An urgent fix while `main` holds unreleased work
+
+Branch from the last release, fix, and release from the branch; CI runs on `hotfix/*`
+branches too:
+
+```
+git switch -c hotfix/1.0.2 v1.0.1
+# fix, test, add the line under Unreleased in CHANGELOG.md, commit
+git push -u origin hotfix/1.0.2
+scripts/release.sh 1.0.2
+git switch main && git pull && git merge --no-ff hotfix/1.0.2 && git push
+```
+
+The last step brings the fix (and the "Release 1.0.2" commit) to `main`, so the next
+release from `main` can fast-forward `release` again; the script refuses until it can.
+`CHANGELOG.md` may need its Unreleased lines put back above "1.0.2" by hand in that merge.
+
+### Taking a bad release back
+
+Never move `release` backwards. Revert the change on `main` (`git revert`), add a line
+under Unreleased, and release the next number; users get the fix as an ordinary update.
 
 ## How it fits together
 

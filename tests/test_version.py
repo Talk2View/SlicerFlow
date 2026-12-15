@@ -46,9 +46,3 @@ def test_the_panel_line():
     assert version.text("1.2.3", "abc1234") == "Version 1.2.3 (abc1234)"
     assert version.text("1.2.3", "") == "Version 1.2.3"
 
-
-def test_the_release_script_bumps_tags_and_ships():
-    with open(os.path.join(REPO, "scripts", "release.sh"), encoding="utf-8") as fh:
-        script = fh.read()
-    for words in ("Talk2View/Talk2ViewLib/config.py", 'git tag -a "v$NEW"', "main:release"):
-        assert words in script
