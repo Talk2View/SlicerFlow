@@ -24,7 +24,8 @@ except ImportError:  # a 3D Slicer too old for Talk2View: the panel says so
         return text
 
 
-from Talk2ViewLib import chat_dock, config, lifecycle, panel_style, paths, perf, sdk, tools_panel
+from Talk2ViewLib import (
+    chat_dock, config, lifecycle, panel_style, paths, perf, sdk, tools_panel, updates)
 
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 PARTNER_FILE = os.path.join(MODULE_DIR, "Resources", "partner.json")
@@ -136,6 +137,21 @@ class Talk2ViewWidget(ScriptedLoadableModuleWidget):
         header.addLayout(titles, 1)
         column.addLayout(header)
 
+        # A new version, when Slicer's own update check has found one (``updates``).
+        self.updateRow = qt.QWidget()
+        updateLayout = qt.QHBoxLayout(self.updateRow)
+        updateLayout.setContentsMargins(0, 0, 0, 0)
+        updateLayout.setSpacing(8)
+        self.updateLabel = qt.QLabel()
+        self.updateLabel.wordWrap = True
+        updateLayout.addWidget(self.updateLabel, 1)
+        self.updateButton = qt.QPushButton(_("Update"))
+        self.updateButton.setStyleSheet(
+            panel_style.secondary_button_style(self.updateButton, self.brandFamily))
+        updateLayout.addWidget(self.updateButton, 0, qt.Qt.AlignVCenter)
+        self.updateRow.setVisible(False)
+        column.addWidget(self.updateRow)
+
         # The chat's state: a coloured dot and one line (the chat panel's own, when it has one).
         status = qt.QHBoxLayout()
         status.setSpacing(6)
@@ -208,6 +224,8 @@ class Talk2ViewWidget(ScriptedLoadableModuleWidget):
         self.chatDock = None
         self._unlisten = None
         self.startButton.connect("clicked(bool)", self.onStartStop)
+        self.updateButton.connect("clicked(bool)", self.onUpdate)
+        self._watchUpdates()
         # Performance: self.logFolderButton.connect("clicked(bool)", self.onOpenLogFolder)
         # Performance: self.performanceBox.connect(
         #     "contentsCollapsed(bool)", self._onPerformanceCollapsed)
@@ -228,6 +246,7 @@ class Talk2ViewWidget(ScriptedLoadableModuleWidget):
 
     def cleanup(self):
         # Performance: self._performanceTimer.stop()
+        self._unwatchUpdates()
         if self._unlisten is not None:
             self._unlisten()
             self._unlisten = None
@@ -242,6 +261,56 @@ class Talk2ViewWidget(ScriptedLoadableModuleWidget):
         for name in [n for n in sys.modules if n == "Talk2ViewLib" or n.startswith("Talk2ViewLib.")]:
             del sys.modules[name]
         ScriptedLoadableModuleWidget.onReload(self)
+
+    # ── A new version ──
+
+    #: Slicer's signals that may change what ``updates.state`` says.
+    UPDATE_SIGNALS = ("extensionUpdateAvailable(QString)", "extensionScheduledForUpdate(QString)",
+                      "extensionCancelledScheduleForUpdate(QString)", "extensionUpdated(QString)")
+
+    def extensionsModel(self):
+        """Slicer's extensions manager model, or None in a Slicer without one."""
+        get = getattr(slicer.app, "extensionsManagerModel", None)
+        return get() if get is not None else None
+
+    def _watchUpdates(self):
+        self._updateSlot = lambda *args: self._refreshUpdate()
+        self._watchedModel = self.extensionsModel()
+        if self._watchedModel is not None:
+            for signal in self.UPDATE_SIGNALS:
+                self._watchedModel.connect(signal, self._updateSlot)
+        self._refreshUpdate()
+
+    def _unwatchUpdates(self):
+        model = getattr(self, "_watchedModel", None)
+        if model is not None:
+            for signal in self.UPDATE_SIGNALS:
+                try:
+                    model.disconnect(signal, self._updateSlot)
+                except Exception:
+                    pass
+        self._watchedModel = None
+
+    def _refreshUpdate(self):
+        line, button = updates.text(updates.state(self.extensionsModel()))
+        self.updateLabel.text = _(line) if line else ""
+        self.updateButton.setVisible(button is not None)
+        self.updateRow.setVisible(bool(line))
+
+    def onUpdate(self):
+        """Ask Slicer for the new version: it installs when Slicer restarts, as an update
+        from the Extensions Manager does. If Slicer will not, open the manager."""
+        model = self.extensionsModel()
+        try:
+            scheduled = bool(model.scheduleExtensionForUpdate(updates.EXTENSION_NAME))
+        except Exception:
+            logging.exception("Talk2View: could not schedule the update")
+            scheduled = False
+        if not scheduled:
+            opener = getattr(slicer.app, "openExtensionsManagerDialog", None)
+            if opener is not None:
+                opener()
+        self._refreshUpdate()
 
     def _status(self, text, state="problem"):
         # No processEvents() here: it would run the chat's queued main-thread work in the

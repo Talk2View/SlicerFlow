@@ -29,6 +29,26 @@ def _settle():
         slicer.app.processEvents()
 
 
+class FakeExtensions:
+    """Slicer's extensions manager model with Talk2View installed and a newer one out."""
+
+    def __init__(self):
+        self.scheduled = []
+
+    def isExtensionInstalled(self, name):
+        return True
+
+    def isExtensionUpdateAvailable(self, name):
+        return True
+
+    def isExtensionScheduledForUpdate(self, name):
+        return name in self.scheduled
+
+    def scheduleExtensionForUpdate(self, name):
+        self.scheduled.append(name)
+        return True
+
+
 class PanelTest(unittest.TestCase):
     def setUp(self):
         self._saved_env = {k: os.environ.pop(k) for k in (config.ENV_KEY, config.ENV_URL) if k in os.environ}
@@ -209,6 +229,29 @@ class PanelTest(unittest.TestCase):
         self.addCleanup(restore)
         settings.remove(config.SETTINGS_CONSENTED)
         self.widget.chatDock._show_stopped()
+
+    def test_a_new_version_slicer_found_is_offered_and_updated_on_restart(self):
+        fake = FakeExtensions()
+        self.addCleanup(self.widget._refreshUpdate)
+        self.addCleanup(self.widget.__dict__.pop, "extensionsModel", None)
+        self.widget.extensionsModel = lambda: fake
+        self.widget._refreshUpdate()
+        self.assertFalse(self.widget.updateRow.isHidden())
+        self.assertEqual(self.widget.updateLabel.text, "A new version of Talk2View is available.")
+        self.widget.updateButton.click()
+        self.assertEqual(fake.scheduled, ["Talk2View"])
+        self.assertEqual(self.widget.updateLabel.text, "The update installs when you restart Slicer.")
+        self.assertTrue(self.widget.updateButton.isHidden())
+
+    def test_a_copy_loaded_from_source_shows_no_update_line(self):
+        self.widget._refreshUpdate()
+        self.assertTrue(self.widget.updateRow.isHidden())
+
+    def test_slicers_model_has_the_calls_the_update_line_uses(self):
+        model = slicer.app.extensionsManagerModel()
+        for name in ("isExtensionInstalled", "isExtensionUpdateAvailable",
+                     "isExtensionScheduledForUpdate", "scheduleExtensionForUpdate"):
+            self.assertTrue(callable(getattr(model, name, None)), name)
 
     def test_a_refused_start_shows_a_problem(self):
         self.widget.connection = lambda: config.Connection("", UNREACHABLE_ENGINE, "")
