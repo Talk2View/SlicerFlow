@@ -123,6 +123,8 @@ runs.
   ready waits on a branch.
 - Only `scripts/release.sh` moves `release`, and only forward (a fast-forward, never a
   force push). Users' Slicer must never be offered a build older than the one it has.
+  GitHub enforces it: repository rulesets refuse a force push to `release`, deleting it,
+  and moving or deleting a `v*` tag, for everyone, admins included.
 - A version is the exact commit CI passed, tagged `vX.Y.Z` (annotated), with its notes
   from `CHANGELOG.md` on the GitHub release page. A tag is never moved or reused.
 - [Semantic Versioning](https://semver.org): raise the last number for fixes, the middle
