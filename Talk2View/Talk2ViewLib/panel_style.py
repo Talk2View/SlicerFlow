@@ -106,7 +106,12 @@ class FittedBody(qt.QWidget):
     never told: its minimum and preferred size are measured afresh each time, but the
     height-for-width it caches stays the first one for good. A panel whose wrapped lines
     report a height-for-width is then given its old height after switching modules away
-    and back, and the Tools section's lists are drawn over the lines under them."""
+    and back, and the Tools section's lists are drawn over the lines under them.
+
+    Its preferred width is its minimum width. Slicer's module panel takes the module's
+    preferred width as its own minimum, and a long wrapped line prefers a wide one: the
+    status line's notice asked for 665 px, so the panel could not be dragged narrower.
+    The lines wrap to whatever width the user gives the panel instead."""
 
     def hasHeightForWidth(self):
         return False
@@ -118,7 +123,11 @@ class FittedBody(qt.QWidget):
 
     def sizeHint(self):
         layout = self.layout()
-        return self._fitted(layout, layout.totalSizeHint()) if layout else qt.QSize(0, 0)
+        if not layout:
+            return qt.QSize(0, 0)
+        size = self._fitted(layout, layout.totalSizeHint())
+        size.setWidth(layout.totalMinimumSize().width())
+        return size
 
     def resizeEvent(self, event):
         if event.size().width() != event.oldSize().width():

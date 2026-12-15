@@ -15,8 +15,9 @@ how its parts fit together. For what Talk2View does, see [README.md](README.md).
 
    To make this permanent, use **Edit → Application Settings → Modules → Additional
    module paths** and add `~/SlicerTalk2View/Talk2View`.
-2. The **Talk2View** panel opens on the right. Press **Start chat** (the
-   first time; after that the chat starts with Slicer). The extension's own partner key
+2. Open the Talk2View module and press **Start chat**, which opens the chat panel on the
+   right (the first time; after that the chat starts with Slicer, in the panel as you
+   left it). The extension's own partner key
    ships in `Resources/partner.json`, so there is nothing to enter; to use another, see
    "Partner key" in the README. The first start installs the Talk2View SDK and `httpx`
    from PyPI into Slicer's Python.

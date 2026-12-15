@@ -23,7 +23,8 @@ from urllib.parse import urlsplit
 DEFAULT_ENGINE_URL = "https://engine.talk2view.com"
 ENV_KEY = "T2V_PARTNER_KEY"
 ENV_URL = "T2V_BASE_URL"
-#: Whether the chat panel (the dock on the right of the main window) was last shown.
+#: Whether the chat panel (the dock on the right of the main window) was last shown; closed
+#: when never saved (``chat_panel_shown_at_start``).
 SETTINGS_PANEL_SHOWN = "Talk2View/ChatPanelShown"
 #: Whether the user has started the chat once, after the panel said what it sends: until
 #: then nothing starts by itself and nothing goes over the network (``CONSENT_NOTICE``).
@@ -160,6 +161,13 @@ def setting_is_true(value, default):
     if isinstance(value, str):
         return value.strip().lower() in ("true", "1", "yes")
     return bool(value)
+
+
+def chat_panel_shown_at_start(value):
+    """Whether the chat panel opens with Slicer, from ``SETTINGS_PANEL_SHOWN``: as the
+    user left it, and closed before they have ever opened it. Installing the extension
+    opens nothing by itself; Start chat in the module panel is what first opens it."""
+    return setting_is_true(value, False)
 
 
 def slicer_supported(major, minor):

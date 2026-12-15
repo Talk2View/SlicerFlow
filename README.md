@@ -31,8 +31,8 @@ lists the assistant's tools, which you can switch off or extend with your own.
 
 1. Install the **Talk2View** extension from Slicer's **Extensions Manager** and restart
    Slicer. It adds the Talk2View module.
-2. The **Talk2View** panel opens on the right and says what the chat sends.
-   Press **Start chat**. The first time, this installs the Talk2View SDK
+2. Open the module (**Modules → Talk2View → Talk2View**). It says what the chat sends.
+   Press **Start chat**, and the chat opens in the **Talk2View** panel on the right. The first time, this installs the Talk2View SDK
    (`talk2view==0.5.1`) from PyPI into Slicer's Python, and on Windows and Linux also
    `sounddevice`, which dictation records through. From then on the chat starts by
    itself with Slicer.

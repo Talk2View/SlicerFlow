@@ -115,6 +115,15 @@ def test_setting_is_true():
     assert config.setting_is_true(True, False) is True
 
 
+def test_the_chat_panel_stays_closed_until_the_user_first_starts_the_chat():
+    """Installing the extension opens nothing by itself: the panel on the right opens on
+    Start chat (in the module panel) and is then reopened or kept closed as the user
+    left it."""
+    assert config.chat_panel_shown_at_start(None) is False
+    assert config.chat_panel_shown_at_start("true") is True
+    assert config.chat_panel_shown_at_start(False) is False
+
+
 def test_the_consent_notice_names_every_package_starting_the_chat_installs():
     """Start chat installs sounddevice for dictation as well as the SDK: the notice the
     user agrees to must say so."""

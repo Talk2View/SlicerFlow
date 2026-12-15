@@ -18,8 +18,9 @@ Until the user has started the chat once, the status line says what the chat sen
 the engine. Pressing Start chat is the opt-in, remembered in Slicer's settings
 (``config.SETTINGS_CONSENTED``); from then on the chat starts by itself with Slicer.
 
-Closing the dock hides it and leaves the chat running; the View menu's toggle (or
-starting the chat again) shows it again. Whether it was shown is saved in Slicer's
+It stays closed until the user first starts the chat (Start chat in the module panel
+opens it). Closing the dock hides it and leaves the chat running; the View menu's toggle
+(or starting the chat again) shows it again. Whether it was shown is saved in Slicer's
 settings and restored at the next start.
 
 Everything here runs on Slicer's main thread.
@@ -167,8 +168,8 @@ class ChatDock:
         self.menu = _view_menu(window)
         if self.menu is not None:
             self.menu.addAction(self.toggleAction)
-        shown = config.setting_is_true(qt.QSettings().value(config.SETTINGS_PANEL_SHOWN), True)
-        self.dock.setVisible(shown)
+        self.dock.setVisible(
+            config.chat_panel_shown_at_start(qt.QSettings().value(config.SETTINGS_PANEL_SHOWN)))
         # toggled follows the dock's own visibility (its close button, the View menu, show()),
         # not the main window's: quitting or minimizing Slicer does not count as closing it.
         self.toggleAction.connect("toggled(bool)", self._remember_shown)

@@ -136,6 +136,20 @@ class PanelTest(unittest.TestCase):
             if label.isVisible() and label.wordWrap and label.text:
                 self.assertGreaterEqual(label.height, label.heightForWidth(label.width), label.text)
 
+    def test_a_long_status_line_does_not_widen_slicers_module_panel(self):
+        """Slicer's module panel takes the module's preferred width as its own minimum. The
+        notice shown before the first Start chat, a wrapped line, asked for 665 px, and the
+        panel could not be dragged narrower than 719 (Data's is 378)."""
+        previous = slicer.util.moduleSelector().selectedModule
+        self.addCleanup(slicer.util.selectModule, previous or "Welcome")
+        slicer.util.selectModule("Talk2View")
+        self.widget._status(config.CONSENT_NOTICE, "idle")
+        _settle()
+        panel = slicer.modules.talk2view.widgetRepresentation()
+        self.assertEqual(panel.sizeHint.width(), panel.minimumSizeHint.width())
+        self.assertLessEqual(panel.sizeHint.width(), 300)
+        self.widget._refresh()
+
     def test_the_header_names_the_product(self):
         self.assertEqual(self.widget.titleLabel.text, "Talk2View")
         self.assertEqual(self.widget.subtitleLabel.text, "AI assistant for 3D Slicer")
